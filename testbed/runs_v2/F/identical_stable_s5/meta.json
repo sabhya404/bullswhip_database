@@ -1,0 +1,80 @@
+{
+  "policy": {
+    "regime": "identical",
+    "ttl_s": 4.0,
+    "jitter_s": 0.4,
+    "slots": 40,
+    "slot_mult": 1,
+    "coalesce": false,
+    "xfetch": false,
+    "xfetch_delta_s": 0.15,
+    "refresh_ahead_s": 0.0
+  },
+  "load": {
+    "kind": "stable",
+    "lam": 400.0,
+    "depth": 0.5,
+    "rho": 0.9,
+    "period_s": 24.0,
+    "tick_s": 0.1,
+    "n_keys": 400,
+    "zipf_s": 1.5,
+    "duration_s": 150.0,
+    "db_sleep_s": 0.1,
+    "warm_s": 16.0,
+    "flush_every_s": 40.0,
+    "workers": 160,
+    "pool": 24
+  },
+  "t_start": 1792254004.226805,
+  "flush_times": [
+    1792254044.2380407,
+    1792254084.238574,
+    1792254124.2465482
+  ],
+  "lag_ms": {
+    "mean": -0.16591563111023205,
+    "p99": 0.6902790069580074,
+    "max": 21.371126174926758
+  },
+  "n_requests": 59977,
+  "schedule_sha256": "1d172b333b322a33b2cf6c3295fb996fced3841cd652f6549b8f803c85a4cdd0",
+  "schedule_version": 2,
+  "code_sha256": "54780231937dd9aafffcb957b5aea5dac8e1b9b95635b2e4aae7e031ba7b1629",
+  "stack_before": {
+    "redis_version": "7.4.11",
+    "clock_offset_ms": 0.774,
+    "clock_rtt_ms": 0.347,
+    "postgres_version": "16.15",
+    "pgbouncer_default_pool_size": 24,
+    "pgbouncer_pool_mode": "transaction",
+    "pgbouncer_version": "PgBouncer 1.26.0"
+  },
+  "stack_after": {
+    "redis_version": "7.4.11",
+    "clock_offset_ms": 0.766,
+    "clock_rtt_ms": 0.334,
+    "postgres_version": "16.15",
+    "pgbouncer_default_pool_size": 24,
+    "pgbouncer_pool_mode": "transaction",
+    "pgbouncer_version": "PgBouncer 1.26.0"
+  },
+  "pooler": {
+    "n_samples": 1226,
+    "cl_waiting_mean": 0.07096247960848287,
+    "cl_waiting_p99": 2.0,
+    "cl_waiting_max": 15,
+    "sv_active_max": 24,
+    "sv_total_max": 24,
+    "maxwait_s_max": 0.046648
+  },
+  "layer_definitions": {
+    "L0": "scheduled arrival (client)",
+    "L1": "before Redis GET (client)",
+    "L2": "backend query dispatch (client)",
+    "L3": "statement_timestamp() (server, start)",
+    "L4": "backend query returned (client)"
+  },
+  "stage": "F",
+  "seed": 5
+}

@@ -1,0 +1,26 @@
+﻿======================================================================
+ MECHANISM M2: RETRY CASCADE & RATIONING GAME EXPERIMENT MATRIX
+ T = 12288 ticks | Seeds = (101, 102, 103, 104, 105)
+======================================================================
+[15/225] Completed cell: normal | fail_fast | random | seed 105 (18.9s)
+[30/225] Completed cell: normal | immediate | random | seed 105 (47.4s)
+[45/225] Completed cell: normal | fixed | random | seed 105 (71.5s)
+[60/225] Completed cell: normal | exponential_jitter | random | seed 105 (97.5s)
+[75/225] Completed cell: normal | retry_budget | random | seed 105 (117.5s)
+[90/225] Completed cell: threshold | fail_fast | random | seed 105 (163.5s)
+[105/225] Completed cell: threshold | immediate | random | seed 105 (445.3s)
+[120/225] Completed cell: threshold | fixed | random | seed 105 (762.8s)
+[135/225] Completed cell: threshold | exponential_jitter | random | seed 105 (1163.3s)
+[150/225] Completed cell: threshold | retry_budget | random | seed 105 (1289.7s)
+[165/225] Completed cell: overload | fail_fast | random | seed 105 (1371.0s)
+[180/225] Completed cell: overload | immediate | random | seed 105 (1888.6s)
+[195/225] Completed cell: overload | fixed | random | seed 105 (2561.9s)
+[210/225] Completed cell: overload | exponential_jitter | random | seed 105 (3329.5s)
+[225/225] Completed cell: overload | retry_budget | random | seed 105 (3519.5s)
+
+Saving JSON summary to: results_v3\simulation\m2_results.json
+Generating Markdown synthesis report: results_v3\simulation\m2_results.md
+Generating comparative figure curves: results_v3\figures\m2_curves.png
+======================================================================
+ ALL M2 MATRIX RUNS FINISHED IN 3520.3s!
+======================================================================

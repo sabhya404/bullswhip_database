@@ -1,0 +1,11 @@
+# Pinned dependencies for reproducing:
+# "Bullwhip-Style Variance Amplification in Cache--Pooler--Database Pipelines:
+#  A Measurement and Simulation Study of Cache Expiry and Client Retries" (docs/paper/paper_revised.tex)
+# Environment: Python 3.14.7 on Windows 11 (AMD64); other versions have not been tested.
+# psycopg2-binary and redis are needed only for the real-stack testbed.
+
+numpy==2.5.3
+scipy==1.18.1
+matplotlib==3.11.2
+psycopg2-binary==2.9.13
+redis==8.1.0

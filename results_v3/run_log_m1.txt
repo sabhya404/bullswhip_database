@@ -1,0 +1,1 @@
+﻿m1_matrix(parallel) exit=0 secs=598 cmd: python experiments\run_m1_matrix.py --seeds 101 102 103 104 105 --out-dir results_v3\simulation --fig-dir results_v3\figures

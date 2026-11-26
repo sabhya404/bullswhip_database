@@ -1,0 +1,11 @@
+﻿  N=400 s=0.8 done
+  N=400 s=1.0 done
+  N=400 s=1.2 done
+  N=400 s=1.5 done
+  N=400 s=2.0 done
+  N=1000 s=0.8 done
+  N=1000 s=1.0 done
+  N=1000 s=1.2 done
+  N=1000 s=1.5 done
+  N=1000 s=2.0 done
+done in 359s -> results_v3\simulation\m1_skew_sweep.md

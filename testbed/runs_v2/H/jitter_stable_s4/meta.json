@@ -1,0 +1,76 @@
+{
+  "policy": {
+    "regime": "jitter",
+    "ttl_s": 4.0,
+    "jitter_s": 0.4,
+    "slots": 40,
+    "slot_mult": 1,
+    "coalesce": false,
+    "xfetch": false,
+    "xfetch_delta_s": 0.15,
+    "refresh_ahead_s": 0.0
+  },
+  "load": {
+    "kind": "stable",
+    "lam": 400.0,
+    "depth": 0.5,
+    "rho": 0.9,
+    "period_s": 24.0,
+    "tick_s": 0.1,
+    "n_keys": 400,
+    "zipf_s": 1.5,
+    "duration_s": 150.0,
+    "db_sleep_s": 0.1,
+    "warm_s": 16.0,
+    "flush_every_s": 0.0,
+    "workers": 160,
+    "pool": 5
+  },
+  "t_start": 1792250801.3691456,
+  "flush_times": [],
+  "lag_ms": {
+    "mean": 98119.43728934978,
+    "p99": 205401.68412923822,
+    "max": 207843.37782859802
+  },
+  "n_requests": 60136,
+  "schedule_sha256": "d37e436b290af5220c4e7453403f28928f315017bb9dff3ad2657530ecb869ab",
+  "schedule_version": 2,
+  "code_sha256": "54780231937dd9aafffcb957b5aea5dac8e1b9b95635b2e4aae7e031ba7b1629",
+  "stack_before": {
+    "redis_version": "7.4.11",
+    "clock_offset_ms": -0.407,
+    "clock_rtt_ms": 0.348,
+    "postgres_version": "16.15",
+    "pgbouncer_default_pool_size": 5,
+    "pgbouncer_pool_mode": "transaction",
+    "pgbouncer_version": "PgBouncer 1.26.0"
+  },
+  "stack_after": {
+    "redis_version": "7.4.11",
+    "clock_offset_ms": -0.204,
+    "clock_rtt_ms": 0.417,
+    "postgres_version": "16.15",
+    "pgbouncer_default_pool_size": 5,
+    "pgbouncer_pool_mode": "transaction",
+    "pgbouncer_version": "PgBouncer 1.26.0"
+  },
+  "pooler": {
+    "n_samples": 1224,
+    "cl_waiting_mean": 154.78839869281046,
+    "cl_waiting_p99": 155.0,
+    "cl_waiting_max": 155,
+    "sv_active_max": 5,
+    "sv_total_max": 5,
+    "maxwait_s_max": 3.151595
+  },
+  "layer_definitions": {
+    "L0": "scheduled arrival (client)",
+    "L1": "before Redis GET (client)",
+    "L2": "backend query dispatch (client)",
+    "L3": "statement_timestamp() (server, start)",
+    "L4": "backend query returned (client)"
+  },
+  "stage": "H",
+  "seed": 4
+}

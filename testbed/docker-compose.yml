@@ -1,0 +1,43 @@
+services:
+  redis:
+    image: redis:7-alpine@sha256:858f009f9709ce576febc734aa78b8f6d624b82571f9ddb6bda4377c833b3499  # Redis 7.4.11 (pinned 17 Oct 2026; the image the 17 Oct runs used)
+    container_name: tb_redis
+    command: redis-server --port 6380 --save "" --appendonly no
+    ports:
+      - "6380:6380"
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16-alpine@sha256:721873c34ceb9f8d8fc265984940dc982404c105f19ad51be9fdc5970a6080ea  # PostgreSQL 16.15 (pinned 17 Oct 2026; the image the 17 Oct runs used)
+    container_name: tb_postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: tb
+      POSTGRES_HOST_AUTH_METHOD: trust
+    volumes:
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    ports:
+      - "5433:5432"
+    restart: unless-stopped
+
+  pgbouncer:
+    image: edoburu/pgbouncer@sha256:9c78945868a6a142c7fc40ccd843bbe5a606df163c7ffce4de70e0d628d696a2  # PgBouncer 1.26.0 (pinned 17 Oct 2026; was :latest)
+    container_name: tb_pgbouncer
+    environment:
+      DB_USER: postgres
+      DB_NAME: tb
+      DB_HOST: postgres
+      DB_PORT: 5432
+      LISTEN_PORT: 6433
+      POOL_MODE: transaction
+      DEFAULT_POOL_SIZE: 8
+      MAX_CLIENT_CONN: 300
+      AUTH_TYPE: trust
+      ADMIN_USERS: postgres
+    volumes:
+      - ./userlist.txt:/etc/pgbouncer/userlist.txt:ro
+    ports:
+      - "6433:6433"
+    depends_on:
+      - postgres
+    restart: unless-stopped

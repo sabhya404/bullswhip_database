@@ -1,0 +1,38 @@
+{
+  "experiment": "M2_Realstack_Testbed",
+  "description": "Physical testbed for M2 reverse retry cascades against PgBouncer and PostgreSQL",
+  "connection": {
+    "pgbouncer_host": "127.0.0.1",
+    "pgbouncer_port": 6433,
+    "postgres_host": "127.0.0.1",
+    "postgres_port": 5433,
+    "dbname": "tb",
+    "user": "postgres"
+  },
+  "stages": {
+    "A": {
+      "name": "Normal load baseline (under-saturated)",
+      "lam": 40.0,
+      "pool": 12,
+      "timeout_ms": 160,
+      "duration": 20.0,
+      "seeds": [101],
+      "policies": ["fail_fast", "immediate", "fixed", "exponential_jitter", "retry_budget"]
+    },
+    "B": {
+      "name": "Overload stress regime (server queue congestion & cancellation)",
+      "lam": 80.0,
+      "pool": 6,
+      "timeout_ms": 80,
+      "duration": 20.0,
+      "seeds": [101, 102],
+      "policies": ["fail_fast", "immediate", "fixed", "exponential_jitter", "retry_budget"]
+    }
+  },
+  "outputs": {
+    "runs_dir": "testbed/runs_m2",
+    "markdown_table": "results/realstack/m2_realstack_results.md",
+    "json_summary": "results/realstack/m2_realstack_results.json",
+    "figure": "results/figures/m2_realstack_curves.png"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "experiment": "M1_Forward_Batching_Simulation",
+  "description": "M1 simulation matrix as run for results_v3 (experiments/run_m1_matrix.py --seeds 101 102 103 104 105; review C-35). staggered = round-robin phases in popularity order (k mod R). The phase-assignment factorial and the coalescing 2 x 2 have their parameters in their own drivers.",
+  "parameters": {
+    "T_full": 51200,
+    "T_quick": 8192,
+    "seeds": [101, 102, 103, 104, 105],
+    "rng_seed": 0,
+    "ladder": [1, 2, 4, 8, 16, 32, 64, 128, 256],
+    "ci_deltas": [1, 8, 64],
+    "eps": 0.05
+  },
+  "policies": [
+    "identical",
+    "jitter",
+    "staggered",
+    "identical+coalesce",
+    "identical+xfetch",
+    "staggered+coalesce"
+  ],
+  "workloads": ["stable", "random", "periodic"],
+  "popularity": {
+    "zipf": 1.0,
+    "uniform": 0.0
+  },
+  "outputs": {
+    "markdown_report": "results_v3/simulation/m1_results.md",
+    "json_data": "results_v3/simulation/m1_results.json",
+    "figure": "results_v3/figures/m1_curves.png",
+    "demo_db": "results_v3/simulation/m1_demo.sqlite"
+  }
+}

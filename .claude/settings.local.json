@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(python --version)",
+      "PowerShell(python -c \"import numpy, scipy, matplotlib; print\\(numpy.__version__, scipy.__version__, matplotlib.__version__\\)\")",
+      "PowerShell(docker --version)",
+      "PowerShell($s=\"C:\\\\Users\\\\ronchi\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\C--Users-ronchi-OneDrive-Desktop-bullswhip-database-main\\\\96f7f47d-4a62-4698-b5a0-98b7b782f88d\\\\scratchpad\\\\baseline\"; New-Item -ItemType Directory -Force $s | Out-Null; robocopy . $s /E /XD __pycache__ /NFL /NDL /NJH /NJS | Out-Null; \\(Get-ChildItem $s -Recurse -File | Measure-Object\\).Count; docker ps 2>$null; \"docker exit: $LASTEXITCODE\")",
+      "PowerShell($b=\"$env:TEMP\\\\claude\\\\C--Users-ronchi-OneDrive-Desktop-bullswhip-database-main\\\\96f7f47d-4a62-4698-b5a0-98b7b782f88d\\\\scratchpad\\\\baseline\"; Get-ChildItem .claude -Force -Recurse | Select-Object FullName; Get-Content .claude\\\\settings.local.json; Get-ChildItem \"C:\\\\Users\\\\ronchi\\\\.claude\\\\projects\\\\C--Users-ronchi-OneDrive-Desktop-bullswhip-database-main\" -Recurse -File | Select-Object FullName, Length, LastWriteTime | Format-Table -AutoSize | Out-String -Width 250)",
+      "PowerShell(Get-Content \"$env:TEMP\\\\claude\\\\C--Users-ronchi-OneDrive-Desktop-bullswhip-database-main\\\\96f7f47d-4a62-4698-b5a0-98b7b782f88d\\\\scratchpad\\\\baseline_tests.log\" -Tail 25)",
+      "PowerShell(Get-Content \"$env:TEMP\\\\claude\\\\C--Users-ronchi-OneDrive-Desktop-bullswhip-database-main\\\\96f7f47d-4a62-4698-b5a0-98b7b782f88d\\\\scratchpad\\\\baseline_tests.log\" -Tail 45)",
+      "PowerShell(Stop-Process -Id 33384 -Force -Confirm:$false; Start-Sleep 2; Get-Process python -ErrorAction SilentlyContinue | Select-Object Id, CPU; Get-Content \"$env:TEMP\\\\claude\\\\C--Users-ronchi-OneDrive-Desktop-bullswhip-database-main\\\\96f7f47d-4a62-4698-b5a0-98b7b782f88d\\\\scratchpad\\\\baseline_tests.log\" -Tail 8)",
+      "PowerShell($b=\"$env:TEMP\\\\claude\\\\C--Users-ronchi-OneDrive-Desktop-bullswhip-database-main\\\\96f7f47d-4a62-4698-b5a0-98b7b782f88d\\\\scratchpad\\\\baseline\"; foreach\\($f in 'results\\\\simulation\\\\validation_results.md','results\\\\simulation\\\\m1_selfcheck.md','results\\\\simulation\\\\validation_results.json'\\){ $a=\\(Get-Content $f\\) ; $c=\\(Get-Content \"$b\\\\$f\"\\); $d=Compare-Object $a $c; \"$f : $\\($d.Count\\) differing lines\"; $d | Select-Object -First 6 | ForEach-Object { \"  $\\($_.SideIndicator\\) $\\($_.InputObject.Substring\\(0,[Math]::Min\\(150,$_.InputObject.Length\\)\\)\\)\" } })",
+      "PowerShell(python tests\\\\test_phase1_fixes.py 2>&1 | Select-Object -Last 15; \"exit=$LASTEXITCODE\"; Select-String -Path tests\\\\test_phase1_fixes.py -Pattern \"m2sim|def test\" | ForEach-Object { $_.Line.Trim\\(\\) })",
+      "PowerShell(Copy-Item src\\\\m2sim.py \"$env:TEMP\\\\claude\\\\C--Users-ronchi-OneDrive-Desktop-bullswhip-database-main\\\\96f7f47d-4a62-4698-b5a0-98b7b782f88d\\\\scratchpad\\\\m2sim_ref.py\"; \"saved reference\")"
+    ]
+  }
+}

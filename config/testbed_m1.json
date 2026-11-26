@@ -1,0 +1,75 @@
+{
+  "experiment": "M1_Realstack_Testbed",
+  "description": "v1 (first-round) real-stack M1 cells against Redis, PgBouncer and PostgreSQL, as actually run (review C-35). Stage names give the measured mean pool utilisation rho (results_v3/realstack/realstack_results.md). The v2 re-run is defined in testbed/run_matrix.py and testbed/PREREGISTRATION_runs_v2.md, not here.",
+  "connection": {
+    "redis_host": "127.0.0.1",
+    "redis_port": 6380,
+    "pgbouncer_host": "127.0.0.1",
+    "pgbouncer_port": 6433,
+    "postgres_host": "127.0.0.1",
+    "postgres_port": 5433,
+    "dbname": "tb",
+    "user": "postgres"
+  },
+  "stages": {
+    "A": {
+      "name": "150 req/s, Zipf 1.0, pool 8: highest utilisation (rho ~ 0.78)",
+      "lam": 150.0,
+      "zipf": 1.0,
+      "db_sleep": 0.15,
+      "pool": 8,
+      "workers": 48,
+      "duration": 150.0,
+      "warm": 16.0,
+      "flush": 0.0,
+      "seeds": [1, 2, 3],
+      "policies": ["identical", "jitter", "coalesce", "refresh-ahead"]
+    },
+    "B": {
+      "name": "400 req/s, Zipf 1.5, pool 24: low utilisation (rho ~ 0.14)",
+      "lam": 400.0,
+      "zipf": 1.5,
+      "db_sleep": 0.1,
+      "pool": 24,
+      "workers": 96,
+      "duration": 150.0,
+      "warm": 16.0,
+      "flush": 0.0,
+      "seeds": [1, 2, 3],
+      "policies": ["identical", "jitter", "coalesce", "refresh-ahead"]
+    },
+    "C": {
+      "name": "as B with random or periodic arrival rate (rho ~ 0.15)",
+      "lam": 400.0,
+      "zipf": 1.5,
+      "db_sleep": 0.1,
+      "pool": 24,
+      "workers": 96,
+      "duration": 150.0,
+      "warm": 16.0,
+      "flush": 0.0,
+      "seeds": [1, 2, 3],
+      "workloads": ["random", "periodic"],
+      "policies": ["identical", "jitter", "coalesce"]
+    },
+    "D": {
+      "name": "as B plus FLUSHDB every 40 s (rho ~ 0.15); staggered = legacy warm-up-only offsets (review C-2)",
+      "lam": 400.0,
+      "zipf": 1.5,
+      "db_sleep": 0.1,
+      "pool": 24,
+      "workers": 96,
+      "duration": 150.0,
+      "warm": 16.0,
+      "flush": 40.0,
+      "seeds": [1, 2],
+      "policies": ["jitter", "staggered", "slot", "coalesce", "slot+coalesce"]
+    }
+  },
+  "outputs": {
+    "runs_dir": "testbed/runs",
+    "markdown_table": "results_v3/realstack/realstack_results.md",
+    "json_summary": "results_v3/realstack/realstack_results.json",
+    "figure": "results_v3/figures/realstack_curves.png"
+  }
+}

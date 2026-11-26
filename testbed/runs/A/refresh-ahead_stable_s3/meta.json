@@ -1,0 +1,38 @@
+{
+  "policy": {
+    "regime": "jitter",
+    "ttl_s": 4.0,
+    "jitter_s": 0.4,
+    "slots": 40,
+    "coalesce": false,
+    "xfetch": false,
+    "xfetch_delta_s": 0.15,
+    "refresh_ahead_s": 0.6
+  },
+  "load": {
+    "kind": "stable",
+    "lam": 150.0,
+    "depth": 0.5,
+    "rho": 0.9,
+    "period_s": 24.0,
+    "tick_s": 0.1,
+    "n_keys": 400,
+    "zipf_s": 1.0,
+    "duration_s": 150.0,
+    "db_sleep_s": 0.15,
+    "warm_s": 16.0,
+    "flush_every_s": 0.0,
+    "workers": 48,
+    "pool": 8
+  },
+  "t_start": 1791724064.1703806,
+  "flush_times": [],
+  "lag_ms": {
+    "mean": 131951.55250675822,
+    "p99": 191827.64132261276,
+    "max": 192219.20323371887
+  },
+  "n_requests": 22254,
+  "stage": "A",
+  "seed": 3
+}

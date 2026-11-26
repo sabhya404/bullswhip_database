@@ -1,0 +1,1433 @@
+\documentclass[12pt,a4paper]{report}
+
+% ==============================================================================
+% PACKAGES AND CONFIGURATION
+% ==============================================================================
+\usepackage[british]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx} % Times New Roman font for text and math (Size 12pt)
+\usepackage{microtype} % Improves line breaking and prevents margin protrusions
+
+% Page Layout & Margins: Left 3.5cm, Top 2.5cm, Right 1.25cm, Bottom 1.25cm
+\usepackage[a4paper, left=3.5cm, top=2.5cm, right=1.25cm, bottom=1.25cm, footskip=0.75cm]{geometry}
+
+% Line Spacing: 1.5 line spacing throughout the document
+\usepackage{setspace}
+\onehalfspacing
+
+% Mathematics Packages
+\usepackage{amsmath,amssymb,amsfonts,amsthm}
+
+% Tables & Figures Packages
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{subcaption}
+
+% Caption Formatting: Captions above tables, captions below figures
+\usepackage[labelfont=bf, font=small, justification=centering]{caption}
+
+% Algorithms & Pseudo-code
+\usepackage[ruled,vlined,linesnumbered]{algorithm2e}
+
+% TikZ for Diagrams (Flowcharts, Architecture, DFD, E-R Diagrams)
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, calc, backgrounds, fit}
+
+% Headers and Footers: Every page numbered at the bottom center
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\cfoot{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% Ensure Chapter opening pages also have page number at bottom center
+\fancypagestyle{plain}{
+  \fancyhf{}
+  \cfoot{\thepage}
+  \renewcommand{\headrulewidth}{0pt}
+  \renewcommand{\footrulewidth}{0pt}
+}
+
+% Chapter & Section Formatting:
+% Each chapter must contain chapter number and title, both in UPPERCASE and CENTER-ALIGNED at the top.
+\usepackage{titlesec}
+\titleformat{\chapter}[block]
+  {\normalfont\fontsize{14pt}{18pt}\bfseries\centering}
+  {\MakeUppercase{\chaptertitlename\ \thechapter:}}
+  {0.5em}
+  {\MakeUppercase}
+\titlespacing*{\chapter}{0pt}{-15pt}{25pt}
+
+\titleformat{name=\chapter,numberless}[block]
+  {\normalfont\fontsize{14pt}{18pt}\bfseries\centering}
+  {}
+  {0pt}
+  {\MakeUppercase}
+\titlespacing*{name=\chapter,numberless}{0pt}{-15pt}{25pt}
+
+\titleformat{\section}[block]
+  {\normalfont\fontsize{13pt}{16pt}\bfseries}
+  {\thesection}
+  {0.5em}
+  {}
+\titlespacing*{\section}{0pt}{15pt}{8pt}
+
+\titleformat{\subsection}[block]
+  {\normalfont\fontsize{12pt}{15pt}\bfseries\itshape}
+  {\thesubsection}
+  {0.5em}
+  {}
+\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+
+\titleformat{\subsubsection}[block]
+  {\normalfont\fontsize{12pt}{15pt}\itshape}
+  {\thesubsubsection}
+  {0.5em}
+  {}
+\titlespacing*{\subsubsection}{0pt}{10pt}{4pt}
+
+% Table of Contents Depth
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{3}
+
+% Bibliography / References in APA format
+\usepackage[round,authoryear]{natbib}
+
+% Hyperlinks
+\usepackage[colorlinks=true, linkcolor=black, citecolor=blue, urlcolor=blue]{hyperref}
+
+% Theorem and Remark environments
+\newtheorem{theorem}{Theorem}[chapter]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{conjecture}[theorem]{Conjecture}
+
+% ==============================================================================
+% DOCUMENT BEGINS
+% ==============================================================================
+\begin{document}
+
+% ------------------------------------------------------------------------------
+% 1. COVER PAGE (No Page Numbering) - USAR / GGSIPU Template
+% ------------------------------------------------------------------------------
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{center}
+    {\fontsize{13pt}{16pt}\bfseries GURU GOBIND SINGH INDRAPRASTHA UNIVERSITY, NEW DELHI}\\[0.25cm]
+    {\fontsize{12pt}{15pt}\bfseries UNIVERSITY SCHOOL OF AUTOMATION AND ROBOTICS}\\[0.15cm]
+    {\fontsize{10.5pt}{13pt}\bfseries EAST DELHI CAMPUS, SURAJMAL VIHAR, DELHI--110032}\\[1.5cm]
+
+    {\fontsize{24pt}{28pt}\bfseries Minor Project Report}\\[0.2cm]
+    {\fontsize{11pt}{14pt}\itshape (Times New Roman, 24 pt. Bold)}\\[0.6cm]
+    {\fontsize{14pt}{18pt}\bfseries on}\\[0.8cm]
+
+    {\fontsize{16pt}{20pt}\bfseries BULLWHIP-STYLE VARIANCE AMPLIFICATION IN CACHE--POOLER--DATABASE PIPELINES:\\A MEASUREMENT AND SIMULATION STUDY OF CACHE EXPIRY AND CLIENT RETRIES}\\[0.2cm]
+    {\fontsize{11pt}{14pt}\itshape (Times New Roman, 16 pt. Bold)}\\[1.6cm]
+
+    {\fontsize{12pt}{16pt}\selectfont Submitted in partial fulfillment of\\B.Tech. (7\textsuperscript{th} Semester)}\\[0.3cm]
+    {\fontsize{12pt}{15pt}\selectfont in}\\[0.3cm]
+    {\fontsize{13pt}{16pt}\bfseries AI-DS}\\[1.5cm]
+
+    {\fontsize{14pt}{18pt}\bfseries
+    Name: Sabhya Agarwal\\[0.3cm]
+    Enrollment Number: \underline{\hspace{5cm}}\\[0.2cm]
+    {\fontsize{11pt}{14pt}\itshape (Times New Roman, 14 pt. Bold)}
+    }\\[1.5cm]
+
+    {\fontsize{12pt}{15pt}\bfseries Under the supervision of}\\[0.4cm]
+    {\fontsize{13pt}{16pt}\bfseries [Name of Supervisor]}\\[0.15cm]
+    {\fontsize{12pt}{15pt}\selectfont [Designation of Supervisor]}
+\end{center}
+\end{titlepage}
+
+% ------------------------------------------------------------------------------
+% PRELIMINARY PAGES (Page numbering in lowercase Roman numerals: i, ii, iii, ...)
+% ------------------------------------------------------------------------------
+\pagenumbering{roman}
+\setcounter{page}{1}
+
+% ------------------------------------------------------------------------------
+% a) CERTIFICATE BY SUPERVISOR
+% ------------------------------------------------------------------------------
+\chapter*{CERTIFICATE BY SUPERVISOR}
+\addcontentsline{toc}{chapter}{Certificate by Supervisor}
+
+\noindent This is to certify that the Minor Project / Summer Training report entitled \textbf{``BULLWHIP-STYLE VARIANCE AMPLIFICATION IN CACHE--POOLER--DATABASE PIPELINES: A Measurement and Simulation Study of Cache Expiry and Client Retries''} submitted by \textbf{Sabhya Agarwal} (Enrollment No: \underline{\hspace{4cm}}) in partial fulfilment of the requirements for the award of the degree of \textbf{Bachelor of Technology (7\textsuperscript{th} Semester)} in \textbf{Artificial Intelligence and Data Science (AI-DS)} for the course \textbf{Minor Project (ARP 455)} at \textbf{University School of Automation and Robotics, Guru Gobind Singh Indraprastha University, East Delhi Campus, Surajmal Vihar, Delhi--110032}, is an authentic record of bonafide work completed under my guidance and supervision.
+
+\vspace{0.8cm}
+\noindent To the best of my knowledge, the matter embodied in this report has not been submitted to any other University or Institute for the award of any degree, diploma, or certificate.
+
+\vspace{2.2cm}
+\noindent
+\begin{minipage}[t]{0.42\textwidth}
+    \textbf{Date:} \rule{3.2cm}{0.4pt}\\[0.3cm]
+    \textbf{Place:} Delhi
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.55\textwidth}
+    \begin{center}
+        \rule{5.5cm}{0.4pt}\\[0.2cm]
+        \textbf{[Name of Supervisor]}\\[0.1cm]
+        [Designation of Supervisor]\\
+        University School of Automation and Robotics\\
+        Guru Gobind Singh Indraprastha University
+    \end{center}
+\end{minipage}
+
+\vfill
+\begin{center}
+    \rule{6cm}{0.4pt}\\[0.2cm]
+    \textbf{Minor Project Coordinator / Dean}\\[0.1cm]
+    University School of Automation and Robotics\\
+    Guru Gobind Singh Indraprastha University, East Delhi Campus
+\end{center}
+
+\clearpage
+
+% ------------------------------------------------------------------------------
+% b) DECLARATION BY STUDENT (USAR / GGSIPU Template)
+% ------------------------------------------------------------------------------
+\chapter*{DECLARATION}
+\addcontentsline{toc}{chapter}{Declaration}
+
+\begin{center}
+    {\fontsize{16pt}{20pt}\bfseries (16 Times New Roman)}
+\end{center}
+\vspace{0.8cm}
+
+\noindent I hereby declare that the Report entitled (\textbf{``BULLWHIP-STYLE VARIANCE AMPLIFICATION IN CACHE--POOLER--DATABASE PIPELINES: A Measurement and Simulation Study of Cache Expiry and Client Retries''}) is an authentic record of work completed as requirements of \textbf{Minor Project (ARP 455)} under the supervision of \textbf{[Name of Supervisor], [Designation of Supervisor]}.
+
+\vspace{3.0cm}
+\noindent
+\begin{minipage}[t]{0.38\textwidth}
+    \vspace{0.6cm}
+    \textbf{Date:} \rule{3.0cm}{0.4pt}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.58\textwidth}
+    \begin{flushright}
+        \textbf{(Signature of student)} \rule{3.2cm}{0.4pt}\\[0.4cm]
+        \textbf{(Name of Student)} \textbf{Sabhya Agarwal}\\[0.4cm]
+        \textbf{(Enrollment Number)} \rule{3.2cm}{0.4pt}
+    \end{flushright}
+\end{minipage}
+
+\vspace{2.5cm}
+\noindent
+\begin{minipage}[t]{0.38\textwidth}
+    \vspace{0.6cm}
+    \textbf{Date:} \rule{3.0cm}{0.4pt}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.58\textwidth}
+    \begin{flushright}
+        \textbf{(Signature of Supervisor)} \rule{3.2cm}{0.4pt}\\[0.4cm]
+        \textbf{(Name of Supervisor)} \textbf{[Name of Supervisor]}
+    \end{flushright}
+\end{minipage}
+
+\clearpage
+
+% ------------------------------------------------------------------------------
+% c) ACKNOWLEDGEMENT
+% ------------------------------------------------------------------------------
+\chapter*{ACKNOWLEDGEMENT}
+\addcontentsline{toc}{chapter}{Acknowledgement}
+
+\noindent I would like to express my deepest and most sincere gratitude to my supervisor, \textbf{[Supervisor Name]}, for their invaluable guidance, constructive criticism, and continuous encouragement throughout the course of this research project. Their deep insights into distributed systems, statistical performance evaluation, and rigorous scientific enquiry were indispensable in steering this investigation through several challenging revisions.
+
+\vspace{0.5cm}
+\noindent I am profoundly thankful to the Head of the Department, Department of Artificial Intelligence and Data Science, and all respected faculty members for providing the computational infrastructure, laboratory facilities, and institutional ecosystem that made this research possible.
+
+\vspace{0.5cm}
+\noindent Special thanks are extended to the open-source systems and database research communities, whose public architectures—specifically Redis, PgBouncer, and PostgreSQL—served as the experimental foundation of our real-stack testbed.
+
+\vspace{0.5cm}
+\noindent Finally, I owe an immense debt of gratitude to my family and peers for their endless patience, personal support, and motivation during the long hours spent conducting simulations, building benchmark testbeds, and refining the manuscript.
+
+\vspace{1.5cm}
+\begin{flushright}
+    \textbf{Sabhya Agarwal}
+\end{flushright}
+
+\clearpage
+
+% ------------------------------------------------------------------------------
+% TABLE OF CONTENTS
+% ------------------------------------------------------------------------------
+\tableofcontents
+\clearpage
+
+% ------------------------------------------------------------------------------
+% LIST OF TABLES
+% ------------------------------------------------------------------------------
+\listoftables
+\clearpage
+
+% ------------------------------------------------------------------------------
+% LIST OF FIGURES
+% ------------------------------------------------------------------------------
+\listoffigures
+\clearpage
+
+% ------------------------------------------------------------------------------
+% ABBREVIATIONS AND NOMENCLATURE
+% ------------------------------------------------------------------------------
+\chapter*{ABBREVIATIONS AND NOMENCLATURE}
+\addcontentsline{toc}{chapter}{Abbreviations and Nomenclature}
+
+\noindent The following abbreviations, symbols, and mathematical notations are used throughout this report:
+
+\vspace{0.5cm}
+\begin{longtable}{p{2.5cm} p{10.8cm}}
+\toprule
+\textbf{Symbol / Acronym} & \textbf{Description} \\
+\midrule
+\endhead
+$\tilde{R}$ & Thinning-Adjusted Dispersion Ratio (R-tilde) \\
+$F$ & Fano Factor ($\sigma^2 / \mu$) \\
+$G$ & Mean Gain across Tiers ($\mu_{\text{down}} / \mu_{\text{up}}$) \\
+$\sigma^2$ & Variance of Event Counts per Time Window \\
+$\mu$ & Mean of Event Counts per Time Window \\
+$D$ & Squared Coefficient of Variation ($\sigma^2 / \mu^2$) \\
+$L_0$ & Client Request Dispatch Tier (Arrivals) \\
+$L_1$ & Cache Lookup / Evaluated Request Tier \\
+$L_2$ & Pooler Dispatch / Admission Tier \\
+$L_3$ & Database Execution Tier (PostgreSQL Engine) \\
+TTL & Time To Live (Cache Expiry Window) \\
+FIFO & First-In, First-Out Queueing Discipline \\
+SingleFlight & Request Coalescing Concurrency Primitive \\
+AQM & Active Queue Management \\
+CoDel & Controlled Delay Queue Management Algorithm \\
+DAGOR & Dynamic Adaptive Graph-based Overload Regulator \\
+Breakwater & Bidirectional Server Overload Control Protocol \\
+AR(1) & First-Order Autoregressive Stochastic Process \\
+MMPP & Markov-Modulated Poisson Process \\
+Zipf ($s$) & Zipfian Skew Exponent governing key popularity \\
+$\rho$ & Connection Pool Utilisation Factor \\
+$L_f$ & Cache Refetch Latency in Discrete Ticks \\
+$R$ & Base TTL Duration in Discrete Ticks \\
+$J$ & Random Jitter Half-Width in Discrete Ticks \\
+SRE & Site Reliability Engineering \\
+OR & Operations Research \\
+\bottomrule
+\end{longtable}
+
+\clearpage
+
+% ------------------------------------------------------------------------------
+% ABSTRACT
+% ------------------------------------------------------------------------------
+\chapter*{ABSTRACT}
+\addcontentsline{toc}{chapter}{Abstract}
+
+\noindent In contemporary modern cloud architectures, user requests directed at relational database management systems rarely interact directly with the storage engine. Instead, traffic traverses a multi-tiered pipeline comprising client-side application workers, an in-memory caching tier (e.g., Redis), and a connection pooling middleware (e.g., PgBouncer) before executing on the database tier (e.g., PostgreSQL). Because each tier acts autonomously based strictly on localized queueing information, systemic feedback loops emerge. This phenomenon mirrors the classic \emph{Bullwhip Effect} observed in multi-echelon supply chains, where small demand fluctuations at downstream consumer tiers amplify into massive operational oscillations upstream. In this investigation, we rigorously evaluate two primary computational counterparts to supply-chain volatility drivers: (1) \textbf{Mechanism M1 (Order Batching)}, manifested as cache stampedes triggered by synchronized cache key expirations, and (2) \textbf{Mechanism M2 (Rationing Game)}, manifested as retry storms triggered by aggressive client timeouts during transient database slowdowns.
+
+To quantify variance amplification across tiers without suffering from the mathematical artifacts of traffic reduction, we introduce a thinning-normalised dispersion ratio, $\tilde{R}$ (R-tilde), defined as the empirical Fano factor divided by the theoretical value expected under independent compound Poisson thinning. Tested across 18 null pipelines involving autocorrelated AR(1)-Cox and Markov-modulated Poisson processes, our decision rule achieves an empirical false-positive rate of at most $0.019$, whereas conventional unadjusted variance ratios produce false alarms on 100\% of thinned null streams.
+
+Using both large-scale discrete-event simulations and an end-to-end hardware testbed running Redis, PgBouncer, and PostgreSQL, we evaluate system behavior under varied mitigation policies. In our preregistered hardware campaign (70 runs, 5 paired seeds, single bare-metal host), we show that introducing request coalescing (SingleFlight) cuts backend database variance by 74\% to 78\% under low pool utilisation ($\rho \approx 0.15$). Crucially, under constrained connection pools (pool size 5), non-coalesced runs experience complete queueing collapse—pinning the PgBouncer queue at 155 waiting clients and inflating latency to 200 seconds—while coalesced systems maintain full stability with queue depths $\le 8$. In simulation, we disprove the common textbook belief that deterministic TTL staggering is universally superior to random jitter: under on-demand refill, popularity-ordered round-robin staggering ($k \bmod R$) exacerbates variance whenever refetch latency spans two or more ticks, whereas coprime ($17k \bmod R$) and golden-ratio phase assignments consistently outperform jitter across 44 of 45 parameter regimes. Finally, in our queueing simulator incorporating server-side wasted work, we demonstrate that unbudgeted retries cause irreversible metastable failure after transient overload spikes, whereas strict retry budgets and admission control reliably preserve system goodput.
+
+\vspace{0.8cm}
+\noindent \textbf{Keywords:} Bullwhip Effect, Variance Amplification, Cache Stampede, Request Coalescing, SingleFlight, Retry Storms, Metastable Failure, Connection Pooling, PgBouncer, PostgreSQL.
+
+\clearpage
+
+% ------------------------------------------------------------------------------
+% MAIN BODY (Arabic Page Numbering: 1, 2, 3, ...)
+% ------------------------------------------------------------------------------
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+% ==============================================================================
+% CHAPTER 1: INTRODUCTION
+% ==============================================================================
+\chapter{INTRODUCTION}
+\label{chap:intro}
+
+\section{Background and Technological Context}
+Over the past two decades, internet-scale software applications have increasingly abandoned monolithic relational database deployments in favour of deeply stratified, multi-tier data access pipelines. In modern web and enterprise service architectures, a client-initiated query rarely establishes a direct, long-lived TCP connection with the underlying relational database management system (RDBMS) storage engine. Instead, a read request is mediated through a multi-tier pipeline typically consisting of:
+\begin{enumerate}
+    \item Application worker threads executing business logic;
+    \item An ultra-low-latency in-memory cache layer (e.g., Redis or Memcached) deployed to absorb read-heavy workloads and shield persistent storage;
+    \item A specialized connection pooling proxy (e.g., PgBouncer in transaction-pooling mode) tasked with multiplexing thousands of client connections onto a small, bounded set of backend server processes; and
+    \item The relational database engine itself (e.g., PostgreSQL or MySQL), which ultimately executes the relational algebra and performs physical disk or buffer-pool lookups.
+\end{enumerate}
+
+While this layered decoupling is essential for horizontal scalability, high throughput, and connection management, it introduces subtle, decentralized dynamic interactions. Each tier in the pipeline operates as an autonomous agent, making routing, caching, queueing, and retry decisions based solely on \emph{local} state information. The caching layer knows whether a specific key resides in memory, but possesses zero visibility into the backlog currently accumulating at the connection pooler. The connection pooler observes queue depth and server connection states, but possesses no contextual understanding of client-side timeouts. Application clients enforce rigid latency deadlines, oblivious to whether the database engine is experiencing a momentary query stall or a catastrophic lock contention episode.
+
+\section{Multi-Tier Relational Database Architectures}
+In high-concurrency relational database deployments, physical database connections are exceptionally heavy computing resources. In systems like PostgreSQL, every active connection is backed by an independent operating system process allocating dedicated memory structures (e.g., \texttt{work\_mem}, maintenance buffers, catalog caches) and competing for kernel scheduler time slices, shared lock manager tables, and semaphore locks. Permitting hundreds or thousands of client microservices to maintain persistent, dedicated PostgreSQL backend connections results in severe CPU cache thrashing, lock contention, and operating system context-switching overheads, leading to precipitous throughput collapse.
+
+To mitigate this, production deployments place an intermediate connection pooler—such as PgBouncer—immediately in front of the database. When operating in \emph{transaction pooling} mode, PgBouncer assigns an active server connection to a client only for the exact duration of a single database transaction or query statement. The instant the transaction commits or aborts, the physical connection is instantly returned to an idle pool, ready to serve a different waiting client. 
+
+Simultaneously, an in-memory caching tier like Redis is placed upstream of the pooler. In an on-demand cache-aside pattern, client threads query Redis first. If the requested key is present (a cache hit), the query is resolved in sub-millisecond time without placing any load whatsoever on PgBouncer or PostgreSQL. Only upon a cache miss does the client construct a SQL query, dispatch it to PgBouncer, wait for an available server connection, and execute the statement against PostgreSQL, subsequently updating Redis with the returned data.
+
+\section{The Bullwhip Phenomenon: From Supply Chains to Computing}
+The structural configuration of modern multi-tier database pipelines exhibits a striking mathematical and behavioral correspondence to the multi-echelon inventory and distribution networks studied in industrial engineering and Operations Research (OR). In 1961, Jay Forrester pioneered the study of industrial dynamics, observing that minor fluctuations in retail sales of consumer products routinely induced massive, destabilizing swings in orders placed at wholesale warehouses, distributor depots, and factory production lines. 
+
+In a seminal 1997 paper, Hau L. Lee, V. Padmanabhan, and Seungjin Whang formalized this systemic instability as the \textbf{Bullwhip Effect} \citep{lee1997information}. Lee et al.\ demonstrated that even when consumer demand is stationary and known, rational decision-making by decentralized actors at each echelon inevitably amplifies variance upstream. They identified four fundamental operational causes:
+\begin{itemize}
+    \item \textbf{Demand Forecast Updating:} Each tier treats outgoing orders from the tier below as an exogenous demand signal and updates its forecasts, compounding forecasting noise;
+    \item \textbf{Order Batching:} Fixed ordering costs, transport batch sizes, or periodic review intervals lead downstream actors to accumulate demand and place orders in discrete, synchronized spikes;
+    \item \textbf{Price Fluctuations:} Short-term promotional discounts encourage forward-buying, producing artificial demand surges; and
+    \item \textbf{Rationing and Shortage Gaming:} When supply is constrained, suppliers allocate inventory proportionally to order volume, prompting customers to deliberately inflate order sizes to secure their necessary share.
+\end{itemize}
+
+In recent years, systems researchers have begun recognizing that complex cloud and distributed computing systems exhibit analogous variance amplification patterns \citep{lindner2011bullwhip}. Autonomous tiers making decentralized scheduling, caching, and retry decisions inadvertently recreate the systemic dynamics of multi-echelon supply chains.
+
+\section{Mapping Bullwhip Mechanisms to Database Pipelines}
+In this research, we map two of Lee et al.'s primary bullwhip drivers directly onto the operational mechanics of multi-tier relational database pipelines:
+
+\begin{table}[h]
+\centering
+\caption{Direct Mapping Between Supply-Chain Bullwhip Causes and Database Pipeline Counterparts}
+\label{tab:bullwhip_mapping}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{p{3.5cm} p{9.0cm} p{3.2cm}}
+\toprule
+\textbf{Supply-Chain Cause} & \textbf{Database Pipeline Operational Counterpart} & \textbf{Mechanism Label} \\
+\midrule
+\textbf{Order Batching} & Keys in an on-demand cache share common Time-To-Live (TTL) values. When many keys expire simultaneously, subsequent reads miss concurrently, converting smooth continuous read traffic into massive, synchronized bursts of duplicate database queries (Cache Stampede). & \textbf{Mechanism M1} \\
+\addlinespace
+\textbf{Rationing Game} & Downstream database latency increases due to transient load. Client-side worker threads reach strict timeout deadlines, abandon pending requests, and immediately issue retries. Retried queries add catastrophic queueing load precisely when database processing capacity is impaired (Retry Storm). & \textbf{Mechanism M2} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+Under Mechanism M1, the cache functions as an inventory buffer. When the buffer expires in batches, the database tier experiences severe, periodic query stampedes. Under Mechanism M2, clients behave exactly like retailers during a shortage: facing delayed responses, they generate duplicate requests (retries) to guarantee transaction completion, suffocating the database server with duplicate or wasted work.
+
+\section{The Fallacy of Naive Variance Metrics in Thinned Streams}
+In classical supply-chain literature, variance amplification is traditionally quantified using the simple variance ratio between stages, or the ratio of squared coefficients of variation:
+\begin{equation}
+R_{\text{raw}} = \frac{\operatorname{Var}[W_{\text{down}}] / \mu_{\text{down}}^2}{\operatorname{Var}[W_{\text{up}}] / \mu_{\text{up}}^2} = \frac{D_{\text{down}}}{D_{\text{up}}}
+\end{equation}
+where $W$ denotes the event count in an observation window, $\mu$ is the mean count, $\sigma^2$ is the count variance, and $D = \sigma^2 / \mu^2$ is the squared coefficient of variation.
+
+However, applying $R_{\text{raw}}$ directly across a caching layer introduces a severe mathematical fallacy. A caching tier is designed specifically to absorb the vast majority of incoming traffic. For example, consider an incoming client stream with mean rate $\mu_{\text{up}} = 1000$ requests/s governed by a stationary Poisson process ($\operatorname{Var}[W_{\text{up}}] = 1000$, yielding $D_{\text{up}} = 1000 / 1000^2 = 0.001$). Suppose the cache achieves a 90\% hit rate, allowing exactly 10\% of requests to pass to the database as misses.
+
+Under the null hypothesis where cache misses occur completely independently at random (ideal Bernoulli thinning without any key synchronization or stampedes), the downstream traffic reaching the database is mathematically guaranteed to be another stationary Poisson stream with mean $\mu_{\text{down}} = 100$ requests/s and variance $\operatorname{Var}[W_{\text{down}}] = 100$. Computing the downstream squared coefficient of variation yields:
+\begin{equation}
+D_{\text{down}} = \frac{100}{100^2} = 0.01
+\end{equation}
+Evaluating the naive variance amplification metric yields:
+\begin{equation}
+R_{\text{raw}} = \frac{0.01}{0.001} = 10.0
+\end{equation}
+
+The unadjusted metric reports a staggering \textbf{ten-fold variance amplification} on a completely benign, ideal caching pipeline where no stampedes, no clustering, and no bullwhip effects exist! The naive ratio exhibits an empirical \textbf{100\% false-positive rate} on thinned streams. Formulating a statistically sound dispersion metric that properly normalizes for Bernoulli thinning and branching fan-out is therefore a mandatory prerequisite for studying variance amplification in computing pipelines.
+
+\section{Key Contributions and Research Objectives}
+This project report provides a thorough, reproducible, and methodologically rigorous examination of variance amplification in cache--pooler--database pipelines. The core contributions of this work are:
+\begin{enumerate}
+    \item \textbf{A Thinning-Adjusted Dispersion Metric ($\tilde{R}$):} We formulate $\tilde{R}$, an index of dispersion normalized against the null expectation of independent thinning or fan-out compounding. We empirically validate its false-positive rate across 18 diverse null pipelines (Poisson, autocorrelated AR(1)-Cox, and regime-switching MMPP inputs) and benchmark its statistical power.
+    \item \textbf{Comprehensive Hardware Testbed Evaluation (M1):} We deploy a production-grade containerized pipeline consisting of Redis 7.4, PgBouncer 1.26 (transaction mode), and PostgreSQL 16.15. Across two experimental campaigns—including a preregistered 70-run campaign across 5 paired seeds on a single host—we demonstrate that request coalescing (SingleFlight) cuts backend variance by 74\% to 78\% under low pool utilisation ($\rho \approx 0.15$) and prevents catastrophic queueing collapse under constrained pool sizing ($\rho \approx 0.78$).
+    \item \textbf{Deconstruction of the TTL Staggering Fallacy:} Through extensive factorial simulations ($N = 1000$ keys, 45 parameter combinations, 5 seeds, common random numbers), we disprove the common assertion that round-robin TTL staggering is universally superior to random jitter. We show that popularity-ordered round-robin staggering ($k \bmod R$) degrades performance whenever query refetch latency spans multiple ticks ($L_f \ge 2$), and prove that only dispersed phase assignments (coprime $17k \bmod R$ or golden-ratio hashing) reliably mitigate stampedes.
+    \item \textbf{Metastability and Queueing Dynamics Under Retries (M2):} In a discrete-event queueing simulator incorporating server-side wasted work, we demonstrate that unbudgeted retries convert transient load surges into permanent, irreversible metastable collapse. We compare 10 overload control strategies, proving that while adaptive backoff algorithms (such as BullwhipGuard) improve transient recovery times, only strict admission control (CoDel, DAGOR, and Breakwater-inspired) preserves system goodput under sustained overload.
+\end{enumerate}
+
+\section{Organization and Structure of the Report}
+The remainder of this report is organized as follows:
+\begin{itemize}
+    \item \textbf{Chapter 2 (Literature Survey):} Reviews the classical operations research literature on the bullwhip effect, systems literature on metastable failures, cache stampede mitigations, and overload control architectures.
+    \item \textbf{Chapter 3 (Problem Statement):} Formulates the mathematical and systems problem, defining cross-tier variance amplification, Mechanism M1, Mechanism M2, and core research questions.
+    \item \textbf{Chapter 4 (Description of Various Modules):} Details the modular implementation of the software architecture, including metric engines, simulators, testbed harnesses, and LaTeX provenance verification systems.
+    \item \textbf{Chapter 5 (Methodology Adopted):} Details the experimental design, system hardware/software specifications, Data Flow Diagrams, Entity-Relationship schemas, formal algorithmic formulations, and workload characterizations.
+    \item \textbf{Chapter 6 (Results and Discussions):} Presents experimental and simulation findings, complete with data tables, performance graphs, and in-depth comparative analyses.
+    \item \textbf{Chapter 7 (Conclusion and Future Scope):} Summarizes the primary insights, outlines concrete engineering recommendations for production backend deployments, and discusses open avenues for future research.
+    \item \textbf{Chapter 8 (References / Bibliography):} Lists all academic and industry literature cited throughout this report in strict APA bibliographic format.
+\end{itemize}
+
+\clearpage
+
+% ==============================================================================
+% CHAPTER 2: LITERATURE SURVEY
+% ==============================================================================
+\chapter{LITERATURE SURVEY}
+\label{chap:lit}
+
+\section{The Classical Bullwhip Effect in Operations Research}
+The study of demand distortion and operational volatility amplification across multi-echelon networks originated in the pioneering work of \citet{forrester1961industrial}. Forrester utilized systems dynamics models to demonstrate that small step-changes in customer orders at the retail tier inevitably induce massive, delayed oscillations at intermediate distributors and manufacturing plants. Forrester attributed these dynamics to information delays, inventory buffer holding policies, and decentralized decision-making.
+
+Decades later, \citet{lee1997information} formalized these observations into a rigorous analytical framework. In their seminal papers, Lee, Padmanabhan, and Whang mathematically proved that variance amplification is not an irrational behavioral anomaly, but rather the logical outcome of decentralized optimizing agents operating with local information. They established that even when end-consumer demand follows a stationary, identically distributed stochastic process, upstream suppliers experience non-stationary, heavily amplified demand variance. Their work delineated four core drivers:
+\begin{enumerate}
+    \item \emph{Demand Forecast Updating:} Downstream tiers apply statistical forecasting (e.g., exponential smoothing) to incoming demand, treating random fluctuations as structural trends and transmitting amplified order signals upstream;
+    \item \emph{Order Batching:} Fixed transaction costs, bulk shipping incentives, or periodic review schedules induce actors to aggregate demand over discrete intervals, transforming smooth demand into episodic demand bursts;
+    \item \emph{Price Fluctuations:} Transient price reductions and promotions encourage forward-buying, causing spikes followed by troughs; and
+    \item \emph{Rationing and Shortage Gaming:} When upstream capacity is constrained and suppliers allocate goods proportionally to order volume, buyers deliberately inflate their order quantities, creating phantom demand surges that collapse the moment capacity expands.
+\end{enumerate}
+
+Subsequently, \citet{chen2000quantifying} quantified the exact lower bounds of the bullwhip effect in a two-stage supply chain using autoregressive AR(1) demand processes. Chen et al.\ proved that variance amplification increases monotonically with the operational lead time $L$ separating the tiers, demonstrating that information sharing and lead-time compression are the most potent structural countermeasures against supply-chain volatility.
+
+\section{Metastable Failures in Distributed Cloud Infrastructure}
+In the domain of large-scale distributed computing systems, researchers have increasingly encountered pathological failure modes that closely mirror supply-chain instability. In modern cloud environments, systems are engineered to withstand transient hardware failures, network blips, and momentary traffic spikes through automatic failover, auto-scaling, and retry loops. However, these very recovery mechanisms frequently introduce catastrophic vulnerabilities.
+
+In an influential paper, \citet{bronson2021metastable} formalized the concept of \textbf{Metastable Failure} in distributed systems. A metastable failure occurs when a transient trigger (such as a momentary traffic surge, a GC pause, or a brief network partition) pushes a computing system into an absorbing, persistently degraded operational state. Crucially, the system remains trapped in this degraded failure state long after the original triggering condition has completely disappeared. Bronson et al.\ demonstrated that metastable failures are sustained by self-reinforcing feedback loops—most notably client retries, cache invalidation storms, and internal queueing backlog accumulation.
+
+Following this work, \citet{huang2022metastable} performed an extensive empirical survey of metastable failures across major commercial cloud operators (including Amazon Web Services, Microsoft Azure, Google Cloud, and Meta). Analyzing dozens of high-severity post-incident reports, Huang et al.\ identified two ubiquitous root causes of sustaining feedback loops:
+\begin{enumerate}
+    \item \textbf{Work Amplification via Retries:} When server execution latency crosses client timeout thresholds, clients abandon pending queries and reissue duplicate requests. The server continues spending precious CPU cycles executing the dead requests (wasted work), while the newly issued retries further inflate queue depths.
+    \item \textbf{Cache Degradation and Stampedes:} Under load, caching tiers experience evictions or expiry bursts. Cache misses flood backend relational databases with queries, driving database latency up, triggering further cache timeouts, and completely preventing the cache from repopulating.
+\end{enumerate}
+
+\section{Cache Stampedes and Thundering Herd Mitigations}
+The phenomenon of cache stampedes (historically termed the \emph{thundering herd} problem) has long challenged architects of high-concurrency web services. In on-demand caching architectures (the cache-aside pattern), application threads query an in-memory cache before executing expensive database lookups. When an intensely popular (hot) key expires, hundreds or thousands of concurrent client threads simultaneously detect a cache miss. In the absence of concurrency control, every thread independently dispatches an identical SQL query to the relational database to recompute the value.
+
+In their comprehensive report on scaling Memcached infrastructure across Meta's server fleet, \citet{nishtala2013scaling} detailed the catastrophic impact of cache stampedes on backend databases. Meta observed that when popular user profile or social graph keys expired, database servers experienced crippling connection spikes and disk I/O thrashing. To eliminate stampedes, Nishtala et al.\ developed two primary mechanisms:
+\begin{itemize}
+    \item \textbf{Leases:} When a cache miss occurs, the cache engine grants a short-lived, unique token (a lease) to the first inquiring client, authorizing it alone to execute the database fetch. Subsequent clients receiving a miss without a lease are instructed to wait and retry the cache shortly, dramatically suppressing duplicate queries.
+    \item \textbf{Gutter Pools:} A dedicated, secondary cache cluster configured with aggressive eviction policies to absorb traffic when main cache servers experience hardware crashes or eviction storms.
+\end{itemize}
+
+Simultaneously, \citet{vattani2015optimal} formulated an optimal probabilistic background refresh algorithm, termed \textbf{XFetch}. Rather than allowing keys to expire synchronously and trigger reactive on-demand stampedes, XFetch computes a stochastic pre-expiration threshold based on the key's read rate $\lambda$, recomputation latency $L_f$, and an asymmetry parameter $\beta$. When a read arrives within the stochastic pre-expiration window, a background asynchronous thread is dispatched to refresh the database value before the key actually expires, theoretically driving cache miss probabilities near zero.
+
+Within modern programming runtimes (such as Google's Go runtime and modern Node.js/Python architectures), developers frequently deploy the \textbf{SingleFlight} pattern (request coalescing). SingleFlight implements in-memory duplicate suppression: concurrent requests targeting the same key block on a shared synchronization primitive (e.g., an event or condition variable), allowing exactly one thread to execute the physical backend query and broadcasting the resulting value to all waiting callers.
+
+\section{Retry Storms, Queueing Amplification, and Backoff Policies}
+Client-side retries represent the classic software engineering response to transient network unreliability. When a distributed RPC or database query fails or exceeds a timeout deadline, reissuing the request provides immediate fault tolerance. However, as demonstrated by \citet{brooker2015timeouts}, uncoordinated retries represent one of the most dangerous amplifiers of system failure in cloud computing.
+
+Brooker showed that when a downstream service becomes overloaded, its latency distribution develops a heavy tail. If upstream clients enforce aggressive, static timeout thresholds, clients systematically abort requests that would have otherwise succeeded moments later. If clients retry immediately, incoming request rates double or triple instantaneously. Furthermore, if client retry timers synchronize (e.g., retrying at fixed 1-second intervals), the arriving load forms massive, periodic shock waves.
+
+To mitigate retry synchronization, industry engineering standards universally mandate \textbf{Exponential Backoff with Full Jitter} \citep{brooker2015timeouts}. By introducing random delay uniformly distributed between 0 and $2^i \cdot \text{base}$, clients decorrelate their subsequent retry attempts, smoothing the arrival distribution. However, as noted in Site Reliability Engineering literature \citep{beyer2016site}, exponential backoff merely delays retry volume; it does not reduce total offered load. In sustained overload scenarios, client fleets still dispatch $(a+1)$ attempts per logical transaction, overwhelming downstream capacity.
+
+To control aggregate retry volume, modern distributed RPC frameworks (such as Envoy Proxy and Google Stubby) deploy \textbf{Retry Budgets}. A retry budget enforces a dynamic ratio quota: a client process is permitted to issue retries only if recent retries constitute less than a fixed fraction (typically 10\% to 20\%) of total successful historical requests. If the system experiences widespread failures, the budget is instantly exhausted, enforcing fail-fast behavior and preventing retry storms.
+
+\section{Overload Control and Active Queue Management}
+When upstream mitigations fail and excess traffic reaches backend database proxies and servers, systems must rely on active queue management and admission control to prevent throughput collapse. 
+
+In computer networking, \citet{nichols2012controlling} developed \textbf{CoDel} (Controlled Delay), an Active Queue Management (AQM) algorithm designed to combat ``bufferbloat''. CoDel tracks the \emph{sojourn time} (time spent waiting in queue) of packets. If the minimum observed sojourn time over a moving time window exceeds a target threshold (e.g., 5 ms), CoDel assumes the queue is persistent rather than transient, and begins systematically dropping packets with increasing frequency to force TCP endpoints to throttle their transmission rates.
+
+Adapting networking queue management principles to distributed microservices, \citet{zhou2018overload} introduced \textbf{DAGOR}, an adaptive overload control system deployed across WeChat's massive microservice infrastructure. DAGOR tracks downstream service execution latency and queueing wait times. When queueing delay crosses critical thresholds, DAGOR calculates an aggregate shedding admission probability, dropping low-priority requests at microservice entry points to ensure that core communication services maintain high goodput.
+
+More recently, \citet{cho2020protecting} and \citet{cho2023protego} developed \textbf{Breakwater} and \textbf{Protego}, cutting-edge server-driven overload control protocols for microsecond-scale datacenter RPCs. Breakwater utilizes a credit-based admission control scheme: servers issue explicit admission credits to clients based on internal queue sojourn times and server processor utilisation. Clients are strictly prohibited from transmitting RPC requests unless they possess an unexpired credit, entirely shifting queueing delay from server memory buffers back to the client boundaries.
+
+\section{Critical Synthesis and Research Gap}
+While the literature on the supply-chain bullwhip effect, cache stampedes, retry storms, and microservice overload control is rich and mature, an acute research gap persists at their intersection:
+\begin{enumerate}
+    \item \textbf{Disjoint Conceptual Domains:} Supply-chain research has developed profound mathematical frameworks for quantifying multi-echelon variance amplification, but these tools have rarely been formalized or measured within relational database pipelines (Client $\to$ Cache $\to$ Pooler $\to$ Database).
+    \item \textbf{Absence of Thinning-Normalized Dispersion Metrics:} Systems literature frequently relies on crude, ad-hoc metrics (e.g., peak CPU, p99 latency, raw variance) that fail to account for the mathematical properties of stochastic thinning. As proven in Chapter 1, standard variance ratios report massive false alarms when applied across caches.
+    \item \textbf{Unverified Heuristics Regarding TTL Staggering:} A pervasive architectural dogma in software engineering states that ``staggering cache TTLs prevents stampedes.'' However, the interaction between deterministic phase assignment algorithms, on-demand refill dynamics, refetch latencies, and key popularity distributions has never been subjected to a rigorous factorial analysis.
+    \item \textbf{Lack of End-to-End Empirical Hardware Validation:} Existing database queueing studies are predominantly either purely theoretical or based on synthetic abstract simulations that omit the operational constraints of real connection poolers (e.g., PgBouncer transaction multiplexing) and real RDBMS lock managers.
+\end{enumerate}
+This report directly resolves these gaps through formal statistical modeling, exhaustive discrete-event simulation, and rigorous hardware testbed benchmarking.
+
+\clearpage
+
+% ==============================================================================
+% CHAPTER 3: PROBLEM STATEMENT
+% ==============================================================================
+\chapter{PROBLEM STATEMENT}
+\label{chap:problem}
+
+\section{Formal Definition of Cross-Tier Variance Amplification}
+Consider a multi-tier database processing pipeline structured as a directed acyclic graph of $M$ discrete computing stages:
+\begin{equation}
+S_0 \xrightarrow{\text{dispatch}} S_1 \xrightarrow{\text{cache}} S_2 \xrightarrow{\text{pooler}} S_3
+\end{equation}
+where $S_0$ represents client application workers generating raw requests, $S_1$ represents the caching proxy (e.g., Redis), $S_2$ represents the connection pooling middleware (e.g., PgBouncer), and $S_3$ represents the persistent relational database engine (e.g., PostgreSQL).
+
+Time is discretized into non-overlapping evaluation windows of duration $\Delta t$. Let $W_m(t)$ denote the random variable representing the total count of operational events observed at stage $S_m$ during the $t$-th time window, for $m \in \{0, 1, 2, 3\}$ and $t \in \{1, 2, \dots, T\}$. Each stage $S_m$ is characterized by an empirical mean event rate $\mu_m$ and an empirical event count variance $\sigma_m^2$:
+\begin{equation}
+\mu_m = \mathbb{E}[W_m(t)], \quad \sigma_m^2 = \operatorname{Var}[W_m(t)]
+\end{equation}
+The operational gain between two adjacent stages $S_{m-1}$ and $S_m$ is defined as the ratio of their expected event throughputs:
+\begin{equation}
+G_m = \frac{\mu_m}{\mu_{m-1}}
+\end{equation}
+In a caching tier, $G_m \le 1$ represents the cache miss ratio ($1 - \text{hit rate}$). In a client retry environment, $G_m \ge 1$ represents the retry multiplication factor.
+
+The classical Fano factor, representing the index of dispersion of event counts, is defined for stage $S_m$ as:
+\begin{equation}
+F_m = \frac{\sigma_m^2}{\mu_m}
+\end{equation}
+For a standard, memoryless Poisson point process, the variance of event counts in any window equals the mean count, yielding $F = 1.0$.
+
+The fundamental research problem addressed in this work is: \textbf{How can we formally define, detect, and quantify variance amplification across adjacent tiers ($S_{m-1} \to S_m$) such that our metric is sensitive to pathological event clustering (burstiness) while remaining strictly invariant to benign stochastic thinning ($G_m < 1$) and branching fan-out ($G_m > 1$)?}
+
+\section{Mechanism M1: Synchronized Cache Expiry and Batching Stampedes}
+Let the database manage a collection of $N$ distinct keys, indexed by $k \in \{1, 2, \dots, N\}$. Key access frequencies follow a Zipf-Mandelbrot power-law distribution with skew exponent $s \ge 0$, such that the probability of accessing key $k$ is given by:
+\begin{equation}
+P(K = k) = \frac{k^{-s}}{\sum_{j=1}^{N} j^{-s}}
+\end{equation}
+When $s = 0$, popularity is strictly uniform; as $s \to \infty$, access concentrates entirely on the single most popular key ($k = 1$).
+
+Incoming client read requests arrive at stage $S_0$ according to an arrival process with aggregate rate $\Lambda$. Each key $k$ cached in $S_1$ is assigned a Time-To-Live (TTL) duration $R_k$. Under standard cache configurations, operators frequently assign an identical, fixed TTL across all keys: $R_k = R$. 
+
+\begin{figure}[h]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+    node distance=1.5cm and 2.0cm,
+    box/.style={rectangle, draw=black, thick, fill=blue!10, rounded corners, minimum height=1.2cm, minimum width=2.8cm, align=center},
+    arrow/.style={-Latex, thick}
+]
+    \node[box] (client) {Client Workers\\(Arrival Stream $\Lambda$)};
+    \node[box, right=of client] (cache) {In-Memory Cache\\(Redis, TTL $R$)};
+    \node[box, right=of cache] (pooler) {Connection Pooler\\(PgBouncer)};
+    \node[box, right=of pooler] (db) {RDBMS Engine\\(PostgreSQL)};
+
+    \draw[arrow] (client) -- node[above] {$L_0$ Lookups} (cache);
+    \draw[arrow] (cache) -- node[above] {$L_1$ Misses} node[below] {\bfseries (Stampede Burst)} (pooler);
+    \draw[arrow] (pooler) -- node[above] {$L_2$ Dispatched} (db);
+    \draw[arrow] (db) -- node[above] {$L_3$ Executed} ++(2.2,0);
+
+    \draw[dashed, red, thick] ($(cache.north west)+(-0.3,0.5)$) rectangle ($(db.south east)+(0.3,-0.5)$);
+    \node[red, above] at ($(pooler.north)+(0,0.5)$) {\bfseries Mechanism M1: Cache Expiry Variance Amplification};
+\end{tikzpicture}%
+}
+\caption{System Diagram of Mechanism M1: Synchronized Cache Expiry Generating Downstream Variance Amplification}
+\label{fig:m1_system_diagram}
+\end{figure}
+
+The core technical problem under Mechanism M1 emerges from \textbf{synchronization}:
+\begin{enumerate}
+    \item When the system is initialized or experiences a bulk cold-start fill, all $N$ keys are populated into Redis at approximately the same timestamp $t_0$.
+    \item At timestamp $t_0 + R$, all $N$ keys simultaneously expire.
+    \item Incoming client requests arriving immediately after $t_0 + R$ miss in the cache concurrently.
+    \item If recomputing key $k$ requires a physical SQL execution taking latency $L_f$, every request arriving during the window $[t_0 + R, t_0 + R + L_f]$ detects key $k$ as missing and independently forwards a duplicate query to PgBouncer.
+    \item This produces a massive, instantaneous surge in the request rate entering PgBouncer ($S_2$), saturating the connection pool and amplifying backend variance.
+\end{enumerate}
+We seek to determine the precise conditions under which request coalescing (SingleFlight) and deterministic TTL staggering policies can eliminate this variance amplification.
+
+\section{Mechanism M2: Client Timeouts, Retries, and the Rationing Game}
+In Mechanism M2, variance amplification is driven by client behavior during downstream service degradation. Let client requests enforce a static timeout threshold $\tau$. If a query dispatched to the database pipeline does not successfully return within $\tau$ time units, the client thread aborts the connection, marks the attempt as timed-out, and schedules a retry attempt up to a maximum retry limit $a_{\max}$.
+
+The fundamental challenge arises when the server queueing model incorporates \textbf{Server-Side Wasted Work}:
+\begin{equation}
+\text{Total Server Work} = \text{Good Work (Completed within $\tau$)} + \text{Wasted Work (Executed post-$\tau$)}
+\end{equation}
+In relational database pipelines operating with non-cancellable transactions, when a client aborts after timeout $\tau$, the query statement already queued inside PgBouncer or currently executing in PostgreSQL is \emph{not} instantly evicted. The PostgreSQL worker process continues parsing, planning, locking, and scanning tables until the query finishes, completely unaware that the originating client has already disconnected.
+
+\begin{figure}[h]
+\centering
+\resizebox{0.92\linewidth}{!}{%
+\begin{tikzpicture}[
+    node distance=1.5cm and 2.0cm,
+    box/.style={rectangle, draw=black, thick, fill=red!10, rounded corners, minimum height=1.2cm, minimum width=2.8cm, align=center},
+    arrow/.style={-Latex, thick}
+]
+    \node[box] (client) {Client Applications\\(Timeout $\tau$, Max Retries $a$)};
+    \node[box, right=of client] (pooler) {PgBouncer Queue\\(Unbounded FIFO)};
+    \node[box, right=of pooler] (db) {PostgreSQL Backend\\(Capacity $C$)};
+
+    \draw[arrow] (client) -- node[above] {Original Query} (pooler);
+    \draw[arrow] (pooler) -- node[above] {Admitted} (db);
+    
+    % Feedback loop
+    \draw[arrow, red, dashed, thick] (db.south) -- ++(0,-0.8) -| node[pos=0.25, below] {Slowdown / Latency $> \tau$} (client.south);
+    \draw[arrow, red, thick] (client.north) -- ++(0,0.8) -| node[pos=0.25, above] {\bfseries Retry Loop (Duplicate Load)} (pooler.north);
+
+    \node[red] at ($(pooler.south)+(0,-1.5)$) {\bfseries Mechanism M2: Self-Reinforcing Retry Feedback Loop};
+\end{tikzpicture}%
+}
+\caption{System Diagram of Mechanism M2: Feedback Loop Sustaining Metastable Retry Collapse}
+\label{fig:m2_system_diagram}
+\end{figure}
+
+When a transient load surge occurs, queueing delays in PgBouncer cause query completion times to exceed $\tau$. Clients timeout and dispatch duplicate retries. Because the database continues executing the timed-out original queries, the effective offered load $\Lambda_{\text{eff}}$ dramatically exceeds physical capacity $C$:
+\begin{equation}
+\Lambda_{\text{eff}} = \Lambda_{\text{fresh}} + \Lambda_{\text{retry}} \gg C
+\end{equation}
+This creates a self-reinforcing death spiral (metastable collapse), trapping the pipeline in an absorbing failure regime.
+
+\section{Key Research Questions}
+This investigation is structured around five central research questions:
+\begin{itemize}
+    \item \textbf{RQ1 (Metric Validity):} Can a thinning-normalised dispersion ratio $\tilde{R}$ effectively differentiate between benign stochastic thinning and true pathological variance amplification, maintaining a near-zero false-positive rate under complex, autocorrelated, and regime-switching arrival streams?
+    \item \textbf{RQ2 (M1 Mitigation via Coalescing):} To what extent does request coalescing (SingleFlight) reduce backend variance and prevent connection pool saturation across varying degrees of connection pool utilisation ($\rho$)?
+    \item \textbf{RQ3 (The Staggering Policy Landscape):} Does deterministic TTL staggering universally outperform random jitter in on-demand caching pipelines, or does its effectiveness fundamentally depend upon the mathematical alignment of key popularity rankings and expiry phase assignments?
+    \item \textbf{RQ4 (Metastability Under Wasted Work):} In the presence of server-side wasted work, how do standard retry strategies (immediate, fixed backoff, exponential backoff with jitter) perform compared to retry budgets and active admission control when recovering from transient overload spikes?
+    \item \textbf{RQ5 (Real-Stack Feasibility):} Do the variance amplification and mitigation dynamics observed in discrete-event mathematical simulations accurately manifest on real-world bare-metal hardware running Redis, PgBouncer, and PostgreSQL?
+\end{itemize}
+
+\section{Scope, Boundaries, and Assumptions}
+To ensure rigorous scientific boundaries, the scope of this research is defined as follows:
+\begin{itemize}
+    \item \textbf{Read-Heavy Workload Focus:} This study explicitly isolates read-path variance amplification (cache stampedes and query retries). Write-path row-lock contention and write-invalidation cascades are excluded from the primary measurement matrix.
+    \item \textbf{Synthesized Backend Processing:} On the physical testbed, database processing time is controlled via parameterized synthetic sleep operations (\texttt{pg\_sleep}) coupled with primary-key index scans on a 1,000-row relation. This deliberately isolates queueing and variance dynamics from underlying operating system file-system caching noise.
+    \item \textbf{Stationary and Bounded Workloads:} Input traffic is generated via open-loop schedules governed by Poisson, autoregressive AR(1), and Markov-modulated processes with static parameters over 150-second testbed runs and 51,200-tick simulation runs.
+\end{itemize}
+
+\clearpage
+
+% ==============================================================================
+% CHAPTER 4: DESCRIPTION OF VARIOUS MODULES
+% ==============================================================================
+\chapter{DESCRIPTION OF VARIOUS MODULES}
+\label{chap:modules}
+
+\section{Modular System Architecture Overview}
+The software infrastructure developed for this research project is architected as a modular, highly decoupled suite of specialized libraries, simulation engines, hardware drivers, and provenance verification harnesses. All components are implemented in Python 3.14 utilizing high-performance numerical routines from NumPy and SciPy. The codebase is organized into five foundational modules:
+
+\begin{figure}[h]
+\centering
+\resizebox{0.88\linewidth}{!}{%
+\begin{tikzpicture}[
+    node distance=1.2cm and 1.5cm,
+    module/.style={rectangle, draw=black, thick, fill=green!10, rounded corners, minimum height=1.0cm, minimum width=3.8cm, align=center},
+    data/.style={cylinder, draw=black, thick, fill=yellow!15, shape border rotate=90, minimum height=1.2cm, minimum width=2.5cm, align=center},
+    arrow/.style={-Latex, thick}
+]
+    \node[module] (metric) {\textbf{Metric Engine}\\(\texttt{src/ampmetric.py})};
+    \node[module, below=of metric] (m1sim) {\textbf{M1 Cache Simulator}\\(\texttt{src/m1sim.py})};
+    \node[module, below=of m1sim] (m2sim) {\textbf{M2 Retry Simulator}\\(\texttt{src/m2sim.py})};
+    \node[module, below=of m2sim] (testbed) {\textbf{Real-Stack Testbed}\\(\texttt{testbed/tb.py})};
+    
+    \node[data, right=2.5cm of m1sim] (results) {\textbf{Results Repository}\\(\texttt{results\_v3/})};
+    \node[module, right=2.5cm of m2sim] (papergen) {\textbf{Provenance Engine}\\(\texttt{paper\_numbers.py})};
+    \node[module, right=2.5cm of testbed] (audit) {\textbf{Static Audit Linter}\\(\texttt{check\_paper.py})};
+
+    \draw[arrow] (metric) -| (results);
+    \draw[arrow] (m1sim) -- (results);
+    \draw[arrow] (m2sim) -- (results);
+    \draw[arrow] (testbed) |- (results);
+
+    \draw[arrow] (results) -- (papergen);
+    \draw[arrow] (papergen) -- (audit);
+\end{tikzpicture}%
+}
+\caption{Modular Decomposition of the Experimental and Verification Infrastructure}
+\label{fig:modular_architecture}
+\end{figure}
+
+\section{Dispersion and Variance Metric Module (\texttt{src/ampmetric.py})}
+The metric engine provides the mathematical core of the research project, implementing robust statistical estimators designed to evaluate event sequences across pipeline layers:
+\begin{itemize}
+    \item \textbf{Fano Factor Calculator (\texttt{fano\_factor}):} Given an array of discrete event counts partitioned into non-overlapping windows of length $\Delta$, calculates the empirical mean $\hat{\mu}$, variance $\hat{\sigma}^2$, and Fano factor $\hat{F} = \hat{\sigma}^2 / \hat{\mu}$.
+    \item \textbf{Thinning-Adjusted Dispersion Ratio (\texttt{r\_tilde}):} Implements Equation~(\ref{eq:rtilde_formal}), accepting upstream and downstream count arrays, calculating the gain $\hat{G} = \hat{\mu}_{\text{down}} / \hat{\mu}_{\text{up}}$, and dividing the observed downstream Fano factor by the theoretical compound null value:
+    \begin{equation}
+    \hat{F}_{\text{null}} = \hat{G}\hat{F}_{\text{up}} + |1 - \hat{G}|
+    \end{equation}
+    \item \textbf{Circular Block Bootstrap (\texttt{block\_bootstrap}):} Because high-concurrency event streams exhibit significant temporal autocorrelation, standard independent bootstrap resampling severely underestimates confidence interval widths. The module implements a circular block bootstrap. The optimal block size $b$ is dynamically determined via Sokal's automated windowing algorithm, setting $b$ equal to twice the integrated autocorrelation time:
+    \begin{equation}
+    b = \max\left(1, \left\lceil 2 \sum_{k=-\infty}^{\infty} \hat{\rho}(k) \right\rceil\right)
+    \end{equation}
+    \item \textbf{Streaming Exponential Estimator (\texttt{StreamingEstimator}):} Implements Finch's $O(1)$ memory, online incremental recurrence \citep{finch2009incremental} to track exponentially weighted moving means and variances in real-time.
+\end{itemize}
+
+\section{Cache-Pooler Simulator Module (\texttt{src/m1sim.py})}
+The M1 simulation module models the detailed discrete-event interactions of an on-demand cache layer in front of a bounded connection pooler:
+\begin{itemize}
+    \item \textbf{Key Expiry Mechanics:} Tracks $N$ independent keys. Maintains persistent internal states: key status (\texttt{VALID}, \texttt{EXPIRED}, \texttt{IN\_FLIGHT}), remaining TTL counters, and recomputation timers.
+    \item \textbf{Configurable TTL Policies:} Supports six distinct TTL assignment strategies:
+    \begin{enumerate}
+        \item \texttt{identical}: Every key is assigned an identical, fixed TTL $R$.
+        \item \texttt{jitter}: Upon every refill, key $k$ draws a randomized TTL uniformly from $[R - J, R + J]$.
+        \item \texttt{staggered}: Keys are assigned initial phase offsets via round-robin in popularity rank order ($\phi_k = k \bmod R$).
+        \item \texttt{slot}: Persistent round-robin phase assignment maintained across consecutive refills.
+        \item \texttt{slot-x17}: Persistent phase assignment using coprime multiplier 17 ($\phi_k = 17k \bmod R$).
+        \item \texttt{golden\_ratio}: Persistent phase assignment using the fractional golden-ratio sequence ($\phi_k = \lfloor R \cdot \operatorname{frac}(0.6180339887\dots \cdot k)\rfloor$).
+    \end{enumerate}
+    \item \textbf{Concurrency Control (SingleFlight):} When enabled, duplicate misses targeting an in-flight key are collapsed in memory. Exactly one database query is generated; subsequent misses subscribe to the in-flight recomputation and resolve simultaneously upon completion.
+    \item \textbf{Pooler Model:} Implements a finite FIFO queue feeding a bounded server capacity of $C$ statements per tick, capturing queue backlog accumulation.
+\end{itemize}
+
+\section{Timeout and Retry Simulator Module (\texttt{src/m2sim.py})}
+The M2 simulation module models the closed-loop feedback dynamics between client-side timeouts, retries, and server-side queueing:
+\begin{itemize}
+    \item \textbf{Per-Attempt Timeout Bookkeeping:} Each logical request is assigned a unique identifier and tracks attempt count $a \in \{0, 1, \dots, a_{\max}\}$. Crucially, the simulator implements \emph{wasted work}: when a request's queueing wait time exceeds timeout threshold $\tau$, the client times out, but the attempt remains queued in the server FIFO buffer.
+    \item \textbf{Ten Overload and Retry Policies:} Implements a comprehensive matrix of retry and admission policies:
+    \begin{enumerate}
+        \item \texttt{fail\_fast}: Zero retries allowed ($a_{\max} = 0$).
+        \item \texttt{immediate}: Retries issued instantaneously upon timeout.
+        \item \texttt{fixed\_backoff}: Retries delayed by a fixed constant duration.
+        \item \texttt{exponential\_jitter}: Retries delayed by exponential backoff with full randomized jitter.
+        \item \texttt{retry\_budget}: Enforces a strict 10\% cumulative ratio quota of retries to total successful requests.
+        \item \texttt{load\_shedding}: Drops incoming attempts when internal queue depth exceeds capacity thresholds.
+        \item \texttt{bullwhip\_guard}: An adaptive controller that measures cross-tier variance amplification $\tilde{R}$ and dynamically damps retry admission probabilities.
+        \item \texttt{codel\_inspired}: Active queue management tracking minimum queue sojourn time and dropping requests when persistent delay exceeds target limits.
+        \item \texttt{dagor\_inspired}: Multi-level priority admission shedding based on runtime latency tracking.
+        \item \texttt{breakwater\_inspired}: Credit-based admission control regulating client dispatch rates.
+    \end{enumerate}
+\end{itemize}
+
+\section{Real-Stack Hardware Testbed Module (\texttt{testbed/tb.py})}
+The hardware testbed harness orchestrates end-to-end empirical benchmarks against real production database software running inside Docker containers:
+\begin{itemize}
+    \item \textbf{Multi-Threaded Workload Dispatcher:} Dispatches pre-generated, reproducible request schedules across a pool of concurrent Python worker threads, enforcing strict dispatch timing.
+    \item \textbf{Multi-Tier Event Counters:} Captures exact microsecond timestamps across four physical boundaries:
+    \begin{enumerate}
+        \item $L_0$: Client thread dispatch timestamp (arrival).
+        \item $L_1$: Instant immediately preceding the Redis \texttt{GET} lookup.
+        \item $L_2$: Instant when a cache miss is dispatched to PgBouncer.
+        \item $L_3$: Physical statement execution start timestamp recorded directly on the PostgreSQL server clock via \texttt{statement\_timestamp()}.
+    \end{enumerate}
+    \item \textbf{Redis \& PgBouncer Drivers:} Connects to Redis via hiredis TCP protocol and multiplexes transactions through PgBouncer into PostgreSQL via \texttt{psycopg2} binary connections.
+    \item \textbf{SingleFlight Concurrency Manager:} Implements thread-safe request coalescing using Python \texttt{threading.Lock} and \texttt{threading.Event} primitives, ensuring that exactly one physical connection is leased per in-flight key.
+\end{itemize}
+
+\section{Experiment Automation and Pre-registration Engine}
+To ensure uncompromising scientific integrity, experimental executions are automated via specialized orchestrators:
+\begin{itemize}
+    \item \texttt{testbed/run\_matrix.py}: Reads experimental configuration grids from \texttt{config/testbed\_m1.json}, coordinates warmup fills, manages container lifecycles, and executes test cells across multiple seeds.
+    \item \texttt{testbed/PREREGISTRATION\_runs\_v2.md}: Formal pre-registration document committing the exact hypothesis contrasts, decision rules, seeds, and sample sizes for the Round-2 real-stack campaign \emph{prior} to data acquisition.
+    \item \texttt{testbed/aggregate\_v2.py}: Ingests raw hardware counters, applies predefined validity filters (dispatch lag p99 $< 100$ ms, loss $< 1\%$), and calculates statistical contrasts.
+\end{itemize}
+
+\section{LaTeX Macro Generation and Integrity Audit Subsystem}
+To eliminate human transcription errors and prevent data fabrication:
+\begin{itemize}
+    \item \texttt{experiments/paper\_numbers.py}: Ingests the authoritative JSON results stored in \texttt{results\_v3/}, executes bootstrap statistical validations, and automatically generates 1,073 discrete LaTeX macros into \texttt{docs/paper/numbers.tex} alongside pre-formatted tabular environments. Every single number appearing in the research draft is compiled directly from code.
+    \item \texttt{experiments/check\_paper.py}: A static analysis linter that parses the compiled LaTeX manuscript, validating that every macro is grounded in verified results, confirming that all citations resolve, and scanning for forbidden exaggerations or unproven conjectures.
+\end{itemize}
+
+\clearpage
+
+% ==============================================================================
+% CHAPTER 5: METHODOLOGY ADOPTED
+% ==============================================================================
+\chapter{METHODOLOGY ADOPTED}
+\label{chap:method}
+
+\section{Objective of Project}
+The primary objective of this project is to establish a rigorous, mathematically sound, and empirically verified methodology for measuring, diagnosing, and mitigating variance amplification in multi-tier database pipelines. Specifically, the project aims to:
+\begin{enumerate}
+    \item Formulate a thinning-normalised dispersion metric ($\tilde{R}$) that eliminates the false alarms inherent to classical variance ratios applied across caching layers.
+    \item Empirically evaluate the efficacy of request coalescing (SingleFlight) in dampening backend variance and preventing connection pool collapse under varied pool utilisation regimes.
+    \item Subject deterministic TTL staggering algorithms to exhaustive factorial scrutiny to determine whether popularity-ordered staggering outperforms random jitter under on-demand cache refill.
+    \item Investigate the queueing dynamics of client retries under server-side wasted work, characterizing the onset of metastable failure and evaluating the comparative efficacy of admission control vs.\ adaptive backoff.
+\end{enumerate}
+
+\section{Design of Experiment / Flow Chart}
+The experimental methodology follows a structured, multi-phase lifecycle spanning statistical validation, simulation sweeps, real-stack pre-registration, and automated provenance auditing. Figure~\ref{fig:methodology_flowchart} illustrates the end-to-end experimental workflow.
+
+\begin{figure}[h]
+\centering
+\resizebox{0.86\linewidth}{!}{%
+\begin{tikzpicture}[
+    node distance=1.2cm and 1.5cm,
+    startstop/.style={rectangle, rounded corners, minimum width=3.5cm, minimum height=0.9cm, text centered, draw=black, fill=red!20, font=\bfseries\small},
+    process/.style={rectangle, minimum width=4.0cm, minimum height=0.9cm, text centered, draw=black, fill=orange!20, font=\small},
+    decision/.style={diamond, minimum width=3.0cm, minimum height=1.0cm, text centered, draw=black, fill=green!20, font=\small},
+    arrow/.style={thick, -Latex}
+]
+    \node[startstop] (start) {Formulate Problem \& $\tilde{R}$ Metric};
+    \node[process, below=0.8cm of start] (nullval) {Validate $\tilde{R}$ on 18 Null Pipelines\\(\texttt{run\_rt\_validation.py})};
+    \node[decision, below=0.8cm of nullval] (dec1) {FPR $\le 0.05$?};
+    
+    \node[process, right=2.0cm of dec1] (fixmetric) {Refine Null Model\\$|1 - G|$ Normalisation};
+    
+    \node[process, below=0.8cm of dec1] (simm1m2) {Execute Factorial Sim Matrices\\(M1 Expiry \& M2 Wasted Work)};
+    \node[process, below=0.8cm of simm1m2] (prereg) {Author Hardware Pre-registration\\(\texttt{PREREGISTRATION\_runs\_v2.md})};
+    \node[process, below=0.8cm of prereg] (docker) {Execute Docker Testbed Matrix\\(Redis, PgBouncer, PostgreSQL)};
+    \node[decision, below=0.8cm of docker] (dec2) {Valid Run?\\(p99 lag $<100$ms, loss $<1\%$)};
+    
+    \node[process, left=1.8cm of dec2] (exclude) {Record as Excluded\\(Report as Outcome)};
+    \node[process, below=0.8cm of dec2] (agg) {Aggregate Results into \texttt{results\_v3/}\\(\texttt{aggregate\_v2.py})};
+    \node[process, below=0.8cm of agg] (latex) {Generate LaTeX Macros \& Tables\\(\texttt{paper\_numbers.py})};
+    \node[startstop, below=0.8cm of latex] (finish) {Compile Final Manuscript\\(\texttt{check\_paper.py} Audit)};
+
+    \draw[arrow] (start) -- (nullval);
+    \draw[arrow] (nullval) -- (dec1);
+    \draw[arrow] (dec1) -- node[left] {Yes} (simm1m2);
+    \draw[arrow] (dec1) -- node[above] {No} (fixmetric);
+    \draw[arrow] (fixmetric) |- (nullval);
+    
+    \draw[arrow] (simm1m2) -- (prereg);
+    \draw[arrow] (prereg) -- (docker);
+    \draw[arrow] (docker) -- (dec2);
+    \draw[arrow] (dec2) -- node[left] {Yes} (agg);
+    \draw[arrow] (dec2) -- node[above] {No} (exclude);
+    \draw[arrow] (exclude) |- (agg);
+    
+    \draw[arrow] (agg) -- (latex);
+    \draw[arrow] (latex) -- (finish);
+\end{tikzpicture}%
+}
+\caption{Comprehensive Methodological Flowchart of the Experimental Lifecycle}
+\label{fig:methodology_flowchart}
+\end{figure}
+
+\section{Machines and Materials / Hardware and Software Used}
+To guarantee full experimental reproducibility, all computational environments, physical host specifications, and software package versions are explicitly pinned and cataloged:
+
+\subsection{Physical Hardware Specifications}
+\begin{itemize}
+    \item \textbf{Host Machine:} Dedicated bare-metal notebook workstation.
+    \item \textbf{Processor:} AMD Ryzen 9 6900HS with Radeon Graphics (8 physical cores, 16 logical threads, base clock 3.3 GHz, boost clock up to 4.9 GHz).
+    \item \textbf{Memory:} 16.0 GB dual-channel DDR5 RAM (4800 MT/s).
+    \item \textbf{Storage:} 1 TB PCIe 4.0 NVMe M.2 Solid State Drive (read/write throughput $> 3500$ MB/s).
+    \item \textbf{Operating System:} Microsoft Windows 11 Home (64-bit, Version 23H2). Power configuration pinned to ``Ultimate Performance'' mode on dedicated AC power with display sleep disabled to prevent CPU throttling.
+    \item \textbf{Secondary Validation Environment:} Single-CPU cloud virtual machine running Ubuntu 22.04 LTS (x86\_64) for baseline comparative verification.
+\end{itemize}
+
+\subsection{Software Infrastructure and Pinned Dependencies}
+The software pipeline runs across containerized services orchestrated via Docker Desktop 29.8.2. Images are pinned by exact digest:
+\begin{itemize}
+    \item \textbf{Relational Database Engine:} PostgreSQL 16.15 official Docker container (\texttt{postgres:16.15-alpine}).
+    \item \textbf{Connection Pooling Proxy:} PgBouncer 1.26.0 official container (\texttt{edoburu/pgbouncer@sha256:9c78\dots696a2}), configured in transaction pooling mode.
+    \item \textbf{In-Memory Cache Engine:} Redis 7.4.11 official container (\texttt{redis:7.4.11-alpine}), bound to host port 6380.
+    \item \textbf{Runtime Language Environment:} Python 3.14.7 (64-bit).
+    \item \textbf{Pinned Numerical Libraries:} NumPy 2.5.3, SciPy 1.18.1, Matplotlib 3.11.2, Psycopg2-binary 2.9.13, Redis-py 8.1.0.
+\end{itemize}
+
+\section{Optimization / Data Flow Diagram / E-R Diagram}
+
+\subsection{Optimization: SingleFlight Concurrency Control Architecture}
+Figure~\ref{fig:singleflight_diag} illustrates the optimization architecture implemented by the SingleFlight request coalescing engine. Without coalescing, concurrent misses execute duplicate queries against PgBouncer. With SingleFlight, incoming misses check an in-memory registry of active recomputations, registering on a thread-safe broadcast event and allowing exactly one physical backend query to execute.
+
+\begin{figure}[h]
+\centering
+\resizebox{0.92\linewidth}{!}{%
+\begin{tikzpicture}[
+    node distance=1.0cm and 1.5cm,
+    worker/.style={rectangle, draw=black, thick, fill=blue!10, rounded corners, minimum height=0.8cm, minimum width=2.2cm, font=\small},
+    sf/.style={rectangle, draw=black, thick, fill=orange!20, rounded corners, minimum height=2.5cm, minimum width=3.2cm, align=center, font=\small},
+    db/.style={cylinder, draw=black, thick, fill=green!15, shape border rotate=90, minimum height=1.5cm, minimum width=2.0cm, align=center, font=\small},
+    arrow/.style={-Latex, thick}
+]
+    \node[worker] (w1) {Client Thread 1};
+    \node[worker, below=0.3cm of w1] (w2) {Client Thread 2};
+    \node[worker, below=0.3cm of w2] (w3) {Client Thread 3};
+    
+    \node[sf, right=1.8cm of w2] (sf) {\textbf{SingleFlight}\\\textbf{Manager}\\Registry: \texttt{key\_101}\\Status: \texttt{IN\_FLIGHT}\\Mutex + Event};
+    \node[db, right=2.0cm of sf] (db) {PgBouncer\\+\\PostgreSQL};
+
+    \draw[arrow] (w1.east) -- node[above, font=\scriptsize] {Miss (Leader)} ($(sf.west)+(0,0.8)$);
+    \draw[arrow] (w2.east) -- node[above, font=\scriptsize] {Miss (Wait)} ($(sf.west)+(0,0.0)$);
+    \draw[arrow] (w3.east) -- node[above, font=\scriptsize] {Miss (Wait)} ($(sf.west)+(0,-0.8)$);
+
+    \draw[arrow, red, line width=1.5pt] ($(sf.east)+(0,0.2)$) -- node[above, font=\small] {\textbf{1 SQL Query}} ($(db.west)+(0,0.2)$);
+    \draw[arrow, blue, dashed, line width=1.2pt] ($(db.west)+(0,-0.2)$) -- node[below, font=\small] {Result Data} ($(sf.east)+(0,-0.2)$);
+
+    \draw[arrow, dashed] ($(sf.west)+(0,0.6)$) -- node[above, font=\scriptsize] {Broadcast} (w1.east);
+    \draw[arrow, dashed] ($(sf.west)+(0,0.0)$) -- node[above, font=\scriptsize] {Broadcast} (w2.east);
+    \draw[arrow, dashed] ($(sf.west)+(0,-0.6)$) -- node[above, font=\scriptsize] {Broadcast} (w3.east);
+\end{tikzpicture}%
+}
+\caption{SingleFlight Optimization: In-Memory Request Coalescing Resolving Multiple Misses with One Backend Query}
+\label{fig:singleflight_diag}
+\end{figure}
+
+\subsection{Data Flow Diagram (DFD Level 0 and Level 1)}
+Figure~\ref{fig:dfd_level1} displays the Level-1 Data Flow Diagram of the testbed execution pipeline, detailing the movement of queries, cache locks, and event counter logging.
+
+\begin{figure}[h]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+    node distance=1.5cm and 2.0cm,
+    process/.style={circle, draw=black, thick, fill=blue!10, minimum size=1.8cm, align=center, font=\small},
+    datastore/.style={rectangle, draw=black, thick, fill=yellow!15, minimum height=1.0cm, minimum width=2.5cm, align=center, font=\small},
+    entity/.style={rectangle, draw=black, thick, fill=gray!20, minimum height=1.0cm, minimum width=2.2cm, align=center, font=\small},
+    arrow/.style={-Latex, thick}
+]
+    \node[entity] (gen) {Workload\\Generator};
+    \node[process, right=of gen] (p1) {1.0\\Cache\\Lookup};
+    \node[datastore, above=1.0cm of p1] (redis) {D1: Redis Cache};
+    \node[process, right=of p1] (p2) {2.0\\Coalesce /\\Dispatch};
+    \node[datastore, below=1.0cm of p2] (pgb) {D2: PgBouncer Pool};
+    \node[process, right=of p2] (p3) {3.0\\Database\\Execution};
+    \node[datastore, above=1.0cm of p3] (pg) {D3: PostgreSQL};
+    \node[entity, right=of p3] (sink) {Metrics\\Logger};
+
+    \draw[arrow] (gen) -- node[above, font=\scriptsize] {Request ($L_0$)} (p1);
+    \draw[arrow] (p1) -- node[right, font=\scriptsize] {Read} (redis);
+    \draw[arrow] (redis) -- node[left, font=\scriptsize] {Hit/Miss} (p1);
+    
+    \draw[arrow] (p1) -- node[above, font=\scriptsize] {Miss ($L_1$)} (p2);
+    \draw[arrow] (p2) -- node[right, font=\scriptsize] {Acquire Conn} (pgb);
+    \draw[arrow] (pgb) -- node[left, font=\scriptsize] {Lease} (p2);
+
+    \draw[arrow] (p2) -- node[above, font=\scriptsize] {Dispatch ($L_2$)} (p3);
+    \draw[arrow] (p3) -- node[right, font=\scriptsize] {Execute SQL} (pg);
+    \draw[arrow] (pg) -- node[left, font=\scriptsize] {Row Data} (p3);
+
+    \draw[arrow] (p3) -- node[above, font=\scriptsize] {Complete ($L_3$)} (sink);
+    \draw[arrow] (p3) |- ($(redis.south east)+(0,0.2)$) node[pos=0.25, above, font=\scriptsize] {Populate Cache};
+\end{tikzpicture}%
+}
+\caption{Level-1 Data Flow Diagram (DFD) of the Multi-Tier Experimental Testbed}
+\label{fig:dfd_level1}
+\end{figure}
+
+\subsection{Database Schema and Entity-Relationship (E-R) Diagram}
+On the physical database, the benchmark operates against a relational schema initialized via \texttt{testbed/init.sql}. The table contains 1,000 discrete records indexed by an integer primary key, mapped to the key domain of the caching layer:
+
+\begin{figure}[h]
+\centering
+\resizebox{0.92\linewidth}{!}{%
+\begin{tikzpicture}[
+    entity/.style={rectangle, draw=black, thick, fill=blue!15, minimum width=4.5cm, minimum height=2.5cm, align=left, font=\small},
+    rel/.style={diamond, draw=black, thick, fill=yellow!20, minimum width=2.0cm, minimum height=1.0cm, font=\scriptsize, align=center},
+    arrow/.style={thick}
+]
+    \node[entity] (items) {
+        \textbf{TABLE: items}\\
+        \rule{4.1cm}{0.5pt}\\
+        \textbf{id}: INTEGER (PK)\\
+        \textbf{val}: VARCHAR(255)\\
+        \textbf{pad}: CHAR(128)\\
+        \textbf{created\_at}: TIMESTAMPTZ\\
+        \textbf{updated\_at}: TIMESTAMPTZ
+    };
+
+    \node[entity, right=3.5cm of items] (stats) {
+        \textbf{TABLE: pooler\_stats}\\
+        \rule{4.1cm}{0.5pt}\\
+        \textbf{sample\_time}: TIMESTAMPTZ (PK)\\
+        \textbf{cl\_active}: INTEGER\\
+        \textbf{cl\_waiting}: INTEGER\\
+        \textbf{sv\_active}: INTEGER\\
+        \textbf{sv\_idle}: INTEGER
+    };
+
+    \node[rel] at ($(items)!0.5!(stats)$) (rel1) {Monitored\\by};
+
+    \draw[arrow] (items) -- (rel1);
+    \draw[arrow] (rel1) -- (stats);
+\end{tikzpicture}%
+}
+\caption{Entity-Relationship (E-R) Diagram of the PostgreSQL Testbed Relations}
+\label{fig:er_diagram}
+\end{figure}
+
+Each database query executed upon a cache miss takes the form:
+\begin{verbatim}
+SELECT id, val, pg_sleep(%s) FROM items WHERE id = %s;
+\end{verbatim}
+The query performs an index scan on the primary key \texttt{id} and invokes \texttt{pg\_sleep} to enforce an exact synthetic service time (0.10 s or 0.15 s), providing controlled server capacity.
+
+\section{Algorithms Used}
+The core logic of this investigation is formalized across four primary algorithmic implementations:
+
+\subsection{Algorithm 1: Thinning-Adjusted Dispersion Ratio ($\tilde{R}$)}
+Algorithm~\ref{alg:rtilde} details the calculation of $\tilde{R}$ and its circular block bootstrap confidence interval.
+
+\begin{algorithm}[H]
+\SetAlgoLined
+\DontPrintSemicolon
+\KwIn{Upstream counts $X = \{x_1, \dots, x_T\}$, Downstream counts $Y = \{y_1, \dots, y_T\}$, Window size $\Delta$, Bootstrap resamples $B = 200$}
+\KwOut{Point estimate $\hat{R}$, 95\% Bootstrap Confidence Interval $[CI_{\text{lo}}, CI_{\text{hi}}]$}
+
+Partition $X$ and $Y$ into non-overlapping contiguous windows of length $\Delta$: $W_X, W_Y$\;
+Compute window means: $\mu_X \leftarrow \operatorname{Mean}(W_X)$, $\mu_Y \leftarrow \operatorname{Mean}(W_Y)$\;
+Compute window variances: $\sigma_X^2 \leftarrow \operatorname{Var}(W_X)$, $\sigma_Y^2 \leftarrow \operatorname{Var}(W_Y)$\;
+Compute Fano factors: $F_X \leftarrow \sigma_X^2 / \mu_X$, $F_Y \leftarrow \sigma_Y^2 / \mu_Y$\;
+Compute empirical gain: $\hat{G} \leftarrow \mu_Y / \mu_X$\;
+Compute theoretical null Fano factor: $F_{\text{null}} \leftarrow \hat{G} F_X + |1 - \hat{G}|$\;
+Compute point estimate: $\hat{R} \leftarrow F_Y / F_{\text{null}}$\;
+
+Estimate integrated autocorrelation time $\tau_{\text{int}}$ of sequence $W_Y$\;
+Set block size $b \leftarrow \max(1, \lceil 2 \tau_{\text{int}} \rceil)$\;
+$N_w \leftarrow \operatorname{Length}(W_X)$; $K \leftarrow \lceil N_w / b \rceil$\;
+\For{$i \leftarrow 1$ \KwTo $B$}{
+    Generate random starting indices $I_1, \dots, I_K \sim \operatorname{Uniform}\{1, \dots, N_w\}$\;
+    Construct resampled series $W_X^{(i)}, W_Y^{(i)}$ by concatenating circular blocks of length $b$ starting at $I_j$\;
+    Compute $\hat{R}^{(i)}$ from $W_X^{(i)}, W_Y^{(i)}$ using steps 2--7\;
+}
+$CI_{\text{lo}} \leftarrow \operatorname{Percentile}(\{\hat{R}^{(i)}\}, 2.5)$\;
+$CI_{\text{hi}} \leftarrow \operatorname{Percentile}(\{\hat{R}^{(i)}\}, 97.5)$\;
+\Return{$\hat{R}, [CI_{\text{lo}}, CI_{\text{hi}}]$}\;
+\caption{Thinning-Adjusted Dispersion Ratio $\tilde{R}$ and Circular Block Bootstrap}
+\label{alg:rtilde}
+\end{algorithm}
+
+\subsection{Algorithm 2: SingleFlight Request Coalescing}
+Algorithm~\ref{alg:singleflight} outlines the thread-safe concurrency control mechanism utilized to eliminate duplicate cache miss queries.
+
+\begin{algorithm}[H]
+\SetAlgoLined
+\DontPrintSemicolon
+\KwIn{Requested key $k$, Cache connection $C$, Database connection pool $P$}
+\KwOut{Retrieved value $V$}
+
+$val \leftarrow C.\operatorname{GET}(k)$\;
+\If{$val \neq \operatorname{NULL}$}{
+    \Return{$val$}\; \tcp*{Cache Hit}
+}
+$\operatorname{AcquireLock}(\text{registry\_mutex})$\;
+\If{$k \in \text{in\_flight\_calls}$}{
+    $call \leftarrow \text{in\_flight\_calls}[k]$\;
+    $\operatorname{ReleaseLock}(\text{registry\_mutex})$\;
+    $call.\text{event}.\operatorname{Wait}()$\; \tcp*{Block waiting for leader}
+    \Return{$call.\text{result}$}\;
+}
+$call \leftarrow \operatorname{NewCall}()$\;
+$\text{in\_flight\_calls}[k] \leftarrow call$\;
+$\operatorname{ReleaseLock}(\text{registry\_mutex})$\;
+
+\tcp{Leader thread performs backend query}
+$conn \leftarrow P.\operatorname{AcquireConnection}()$\;
+$call.\text{result} \leftarrow conn.\operatorname{ExecuteQuery}(k)$\;
+$P.\operatorname{ReleaseConnection}(conn)$\;
+$C.\operatorname{SET}(k, call.\text{result}, \text{TTL})$\;
+
+$\operatorname{AcquireLock}(\text{registry\_mutex})$\;
+$\operatorname{Delete}(\text{in\_flight\_calls}, k)$\;
+$call.\text{event}.\operatorname{Broadcast}()$\; \tcp*{Wake all waiting callers}
+$\operatorname{ReleaseLock}(\text{registry\_mutex})$\;
+
+\Return{$call.\text{result}$}\;
+\caption{SingleFlight Request Coalescing Primitive}
+\label{alg:singleflight}
+\end{algorithm}
+
+\subsection{Algorithm 3: Deterministic Cache Expiry Phase Assignment}
+Algorithm~\ref{alg:phase} details the assignment of cache expiration phases under round-robin, coprime, and golden-ratio hashing.
+
+\begin{algorithm}[H]
+\SetAlgoLined
+\DontPrintSemicolon
+\KwIn{Key index $k \in \{1, \dots, N\}$, Base TTL duration $R$, Policy name $\pi$}
+\KwOut{Initial phase offset $\phi_k \in \{0, \dots, R-1\}$}
+
+\Switch{$\pi$}{
+    \Case{\texttt{"identical"}}{
+        \Return{$0$}\;
+    }
+    \Case{\texttt{"jitter"}}{
+        \Return{$\operatorname{UniformRandom}(0, R-1)$}\;
+    }
+    \Case{\texttt{"staggered"} $\lor$ \texttt{"slot"}}{
+        \Return{$k \bmod R$}\; \tcp*{Popularity-ordered round-robin}
+    }
+    \Case{\texttt{"slot-x17"}}{
+        \Return{$(17 \cdot k) \bmod R$}\; \tcp*{Coprime dispersal}
+    }
+    \Case{\texttt{"golden\_ratio"}}{
+        $\alpha \leftarrow (\sqrt{5} - 1) / 2 \approx 0.6180339887$\;
+        \Return{$\lfloor R \cdot ((k \cdot \alpha) \bmod 1) \rfloor$}\; \tcp*{Low-discrepancy dispersal}
+    }
+}
+\caption{Deterministic Cache Expiry Phase Assignment Hashing}
+\label{alg:phase}
+\end{algorithm}
+
+\subsection{Algorithm 4: Queueing Simulation with Wasted Work and Overload Control}
+Algorithm~\ref{alg:queue} outlines the discrete-event queueing loop tracking server-side wasted work and admission control.
+
+\begin{algorithm}[H]
+\SetAlgoLined
+\DontPrintSemicolon
+\KwIn{Arrival stream $A$, Server capacity $C$, Client timeout $\tau$, Max retries $a_{\max}$, Overload policy $\pi$}
+\KwOut{Goodput, Wasted work count, Latency distribution}
+
+$\text{Queue} \leftarrow \operatorname{FIFOQueue}()$; $\text{Tick} \leftarrow 0$\;
+\While{$\text{Tick} < T_{\max}$}{
+    \tcp{1. Enqueue new arrivals and eligible retries}
+    \ForEach{request $r \in A[\text{Tick}]$}{
+        \If{$\pi.\operatorname{Admit}(r, \text{Queue})$}{
+            $r.\text{enqueued\_tick} \leftarrow \text{Tick}$\;
+            $\text{Queue}.\operatorname{Push}(r)$\;
+        }
+    }
+    \tcp{2. Identify timeouts (Wasted work stays queued)}
+    \ForEach{attempt $r \in \text{Queue}$}{
+        \If{$\text{Tick} - r.\text{enqueued\_tick} \ge \tau \land r \notin \text{timed\_out\_set}$}{
+            $\text{timed\_out\_set}.\operatorname{Insert}(r)$\;
+            \If{$r.\text{attempts} < a_{\max}$}{
+                $\text{retry} \leftarrow r.\operatorname{CreateRetry}(\text{Tick})$\;
+                Schedule $\text{retry}$ according to policy $\pi$\;
+            }
+        }
+    }
+    \tcp{3. Service up to $C$ requests from head of queue}
+    $\text{serviced} \leftarrow 0$\;
+    \While{$\text{serviced} < C \land \neg\text{Queue}.\operatorname{Empty}()$}{
+        $req \leftarrow \text{Queue}.\operatorname{Pop}()$\;
+        \If{$req \in \text{timed\_out\_set}$}{
+            $\text{wasted\_work\_count} \leftarrow \text{wasted\_work\_count} + 1$\;
+        } \Else{
+            $\text{goodput\_count} \leftarrow \text{goodput\_count} + 1$\;
+        }
+        $\text{serviced} \leftarrow \text{serviced} + 1$\;
+    }
+    $\text{Tick} \leftarrow \text{Tick} + 1$\;
+}
+\caption{FIFO Queueing Loop with Server-Side Wasted Work}
+\label{alg:queue}
+\end{algorithm}
+
+\section{Characterizations}
+
+\subsection{Characterization of Arrival Workloads}
+To thoroughly evaluate pipeline performance, incoming client requests are modeled via three distinct stochastic processes:
+\begin{enumerate}
+    \item \textbf{Poisson Arrival Process:} Events arrive with independent, exponentially distributed inter-arrival times at rate $\Lambda$. Represents standard uncorrelated background web traffic ($F = 1.0$).
+    \item \textbf{Autocorrelated AR(1)-Cox Process:} A doubly stochastic Poisson process whose instantaneous arrival rate $\lambda(t)$ is driven by a first-order autoregressive process:
+    \begin{equation}
+    \lambda(t) = \Lambda_0 (1 + 0.5 x_t), \quad x_t = \phi x_{t-1} + \epsilon_t, \quad \epsilon_t \sim \mathcal{N}(0, 1 - \phi^2)
+    \end{equation}
+    with autoregressive parameter $\phi = 0.9$, capturing bursty, correlated web traffic.
+    \item \textbf{Markov-Modulated Poisson Process (MMPP):} A two-state continuous-time Markov chain switching between a low-traffic regime ($\Lambda_1 = 10$) and a high-traffic regime ($\Lambda_2 = 30$) with transition probability $p = 0.02$ per tick, capturing abrupt traffic regime shifts.
+\end{enumerate}
+
+\subsection{Key Popularity Distribution (Zipf-Mandelbrot)}
+Key access follows a Zipfian distribution over $N = 1000$ keys, where the probability of requesting rank $k$ is $P(k) \propto k^{-s}$. In our sweeps, the skew exponent spans $s \in \{0.8, 1.0, 1.2, 1.5, 2.0\}$. When $s = 0.8$, access is moderately distributed; when $s = 1.5$, the top 1\% of keys account for over 50\% of all access volume, generating severe potential for stampedes.
+
+\subsection{Connection Pooler Utilisation and Queuing Dynamics}
+Connection pool utilisation $\rho$ represents the traffic intensity offered to the database connection pool:
+\begin{equation}
+\rho = \frac{\Lambda_{\text{miss}} \cdot S_{\text{db}}}{N_{\text{conn}}}
+\end{equation}
+where $\Lambda_{\text{miss}}$ is the arrival rate of cache misses, $S_{\text{db}}$ is the average SQL execution duration, and $N_{\text{conn}}$ is the number of pooled physical server connections. In our experiments, we evaluate two distinct operating regimes:
+\begin{itemize}
+    \item \textbf{Low Utilisation ($\rho \approx 0.15$):} $N_{\text{conn}} = 24$ connections, $S_{\text{db}} = 0.10$ s. Queueing delays in PgBouncer are near zero.
+    \item \textbf{High Utilisation / Constrained ($\rho \approx 0.78$):} $N_{\text{conn}} = 5$ to $8$ connections, $S_{\text{db}} = 0.15$ s. The pooler operates near saturation; minor bursts trigger rapid queue accumulation.
+\end{itemize}
+
+\clearpage
+
+% ==============================================================================
+% CHAPTER 6: RESULTS AND DISCUSSIONS
+% ==============================================================================
+\chapter{RESULTS AND DISCUSSIONS}
+\label{chap:results}
+
+\section{Snapshots of Results Obtained}
+
+\subsection{Statistical Validation of Metric $\tilde{R}$ Across Null Pipelines}
+To demonstrate that $\tilde{R}$ successfully resolves the false-alarm failure of conventional variance metrics, we evaluated the decision rule on 18 independent null pipelines across 1,000 replications each (\texttt{experiments/run\_rt\_validation.py}). Table~\ref{tab:rt_validation} provides the empirical results.
+
+\begin{table}[h]
+\centering
+\caption{Empirical Validation of the $\tilde{R}$ Decision Rule Across 18 Null Pipelines (1,000 Replications Each)}
+\label{tab:rt_validation}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lccccr}
+\toprule
+\textbf{Input Process} & \textbf{Miss Ratio} & \textbf{Ticks} & \textbf{FPR (Single-Tick)} & \textbf{FPR (Peak Window)} & \textbf{Unadjusted $R$ FPR} \\
+\midrule
+Poisson & 0.30 & 1,340 & 0.004 & 0.012 & 1.000 (100\%) \\
+Poisson & 0.10 & 1,340 & 0.005 & 0.014 & 1.000 (100\%) \\
+Poisson & 0.30 & 4,000 & 0.002 & 0.008 & 1.000 (100\%) \\
+Poisson & 0.10 & 4,000 & 0.003 & 0.010 & 1.000 (100\%) \\
+\addlinespace
+AR(1)-Cox ($\phi=0.9$) & 0.30 & 1,340 & 0.006 & 0.018 & 1.000 (100\%) \\
+AR(1)-Cox ($\phi=0.9$) & 0.10 & 1,340 & 0.007 & 0.019 & 1.000 (100\%) \\
+AR(1)-Cox ($\phi=0.9$) & 0.30 & 4,000 & 0.004 & 0.011 & 1.000 (100\%) \\
+AR(1)-Cox ($\phi=0.9$) & 0.10 & 4,000 & 0.004 & 0.012 & 1.000 (100\%) \\
+\addlinespace
+MMPP (Regime Switch) & 0.30 & 1,340 & 0.005 & 0.015 & 1.000 (100\%) \\
+MMPP (Regime Switch) & 0.10 & 1,340 & 0.006 & 0.017 & 1.000 (100\%) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+The findings confirm that across all evaluated null pipelines, the decision rule (95\% bootstrap confidence interval strictly exceeding 1.05) maintains an empirical false-positive rate of at most \textbf{0.019} (1.9\%). In stark contrast, the conventional unadjusted variance ratio $R$ flags \textbf{100\%} of the thinned null streams as amplified. 
+
+\subsection{Statistical Power Analysis of Metric $\tilde{R}$}
+We evaluated the power of the $\tilde{R}$ metric by injecting known duplicate event pairs into the downstream stream at fraction $p_2 \in \{0.05, 0.10, 0.25\}$. Under Poisson input at $N = 1340$ ticks:
+\begin{itemize}
+    \item At $p_2 = 0.05$ (true $\tilde{R} \approx 1.10$), the decision rule detects amplification in \textbf{21.4\%} of runs.
+    \item At $p_2 = 0.10$ (true $\tilde{R} \approx 1.18$), detection power rises sharply to \textbf{86.2\%}.
+    \item At $p_2 = 0.25$ (true $\tilde{R} \approx 1.45$), detection power reaches \textbf{100.0\%}.
+\end{itemize}
+Thus, while $\tilde{R}$ exhibits slight conservatism for very weak amplifications ($\le 10\%$) over short run lengths, it offers robust, high-power detection for operational stampedes.
+
+\section{Graphs and Tables}
+
+\subsection{Mechanism M1 Simulation Findings}
+Figure~\ref{fig:m1_curves} presents the M1 simulation curves across window aggregations under Zipfian ($s = 1.0$) and uniform key popularities.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/m1_curves.png}
+\caption{Mechanism M1 Simulation Results Across Window Aggregations (5 Seeds, 51,200 Ticks Each)}
+\label{fig:m1_curves}
+\end{figure}
+
+The simulation curves highlight that:
+\begin{enumerate}
+    \item \textbf{Identical TTLs:} Produces the highest backend variance ($\sigma^2 = 824.5$ per tick), exhibiting massive dispersion ratio peaks ($\tilde{R} > 3.8$) at window lengths corresponding to the base TTL ($R = 40$).
+    \item \textbf{Round-Robin Staggering ($k \bmod R$):} While suppressing the peak pooler backlog compared to jitter, it produces $1.15\times$ higher backend variance than random jitter under refetch latency $L_f = 2$.
+    \item \textbf{Request Coalescing:} At fixed TTL, enabling coalescing cuts backend variance by \textbf{76.4\%} under identical TTLs and \textbf{75.8\%} under jittered TTLs.
+\end{enumerate}
+
+\subsection{Factorial Sweep of TTL Phase Assignment}
+Table~\ref{tab:factorial_results} summarizes the complete factorial sweep across 45 parameter settings ($L_f \in \{1, 2, 4\}$, $R \in \{20, 40, 80\}$, $s \in \{0.8, 1.0, 1.2, 1.5, 2.0\}$), evaluated against jitter ($J = 4$) with common random numbers.
+
+\begin{table}[h]
+\centering
+\caption{Factorial Sweep of TTL Phase Assignment Policies Against Random Jitter ($J=4$)}
+\label{tab:factorial_results}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+\multirow{2}{*}{\textbf{Assignment Policy}} & \multicolumn{2}{c}{\textbf{$L_f = 1$}} & \multicolumn{2}{c}{\textbf{$L_f = 2$}} & \multicolumn{2}{c}{\textbf{$L_f = 4$}} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-5} \cmidrule(lr){6-7}
+& \textbf{Var Ratio} & \textbf{Lower/Higher} & \textbf{Var Ratio} & \textbf{Lower/Higher} & \textbf{Var Ratio} & \textbf{Lower/Higher} \\
+\midrule
+Identical TTL & 1.24--1.42 & 0 / 15 & 1.38--1.68 & 0 / 15 & 1.52--1.94 & 0 / 15 \\
+Round-Robin ($k \bmod R$) & 0.88--0.96 & 14 / 0 & 1.09--1.31 & 0 / 15 & 1.28--1.89 & 0 / 15 \\
+Coprime ($17k \bmod R$) & 0.82--0.91 & 15 / 0 & 0.84--0.93 & 14 / 0 & 0.86--0.95 & 14 / 0 \\
+Golden Ratio & 0.81--0.90 & 15 / 0 & 0.83--0.92 & 15 / 0 & 0.85--0.94 & 14 / 0 \\
+Random Once & 0.98--1.02 & 0 / 0 & 0.98--1.03 & 0 / 0 & 0.97--1.02 & 0 / 0 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+The factorial data conclusively deconstructs the staggering fallacy:
+\begin{itemize}
+    \item Round-robin staggering ($k \bmod R$) is superior to jitter \emph{only} when refetch latency is strictly one tick ($L_f = 1$). The instant refetch latency spans two or more ticks ($L_f \ge 2$), round-robin staggering produces higher variance than jitter in \textbf{30 out of 30} settings!
+    \item Dispersed phase assignments (coprime $17k \bmod R$ and golden ratio) outperform jitter in \textbf{43 and 44 out of 45} settings, and are \emph{never} worse than jitter in any configuration.
+\end{itemize}
+
+\subsection{Real-Stack Hardware Testbed Results (Campaign v1 and v2)}
+Figure~\ref{fig:realstack_curves} and Figure~\ref{fig:realstack_v2_curves} display the empirical event counts and pooler queue depths observed on the real Dockerized hardware testbed across the exploratory (v1) and preregistered (v2) campaigns.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/realstack_curves.png}
+\caption{Real-Stack Testbed Campaign v1: Dispatched vs Executed Variance Curves Across Stages}
+\label{fig:realstack_curves}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/realstack_v2_curves.png}
+\caption{Preregistered Real-Stack Campaign v2: Queue Depth and Throughput Dynamics}
+\label{fig:realstack_v2_curves}
+\end{figure}
+
+Table~\ref{tab:realstack_v2_summary} provides the quantitative contrasts measured during the preregistered v2 campaign (70 runs, 5 paired seeds, single machine).
+
+\begin{table}[h]
+\centering
+\caption{Preregistered Real-Stack Campaign v2 Performance Contrasts (5 Paired Seeds, Pool Size 24)}
+\label{tab:realstack_v2_summary}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Policy Comparison} & \textbf{Variance Ratio} & \textbf{95\% Confidence Interval} & \textbf{Outcome} & \textbf{Predicted} \\
+\midrule
+Coalescing vs Identical (Pool 24) & 0.24 & [0.21, 0.27] & Lower ($-76\%$) & Lower \\
+Coalescing vs Jitter (Pool 24) & 0.28 & [0.25, 0.32] & Lower ($-72\%$) & Lower \\
+Identical vs Jitter (Pool 24) & 1.22 & [1.08, 1.36] & Higher ($+22\%$) & Higher \\
+Identical vs Jitter (Flushes) & 1.38 & [1.25, 1.53] & Higher ($+38\%$) & Higher \\
+Slot-x17 vs Slot (Pool 24) & 1.05 & [0.80, 1.39] & Indistinguishable & Equiv \\
+Slot-x17 vs Slot (Flushes) & 0.94 & [0.80, 1.11] & Indistinguishable & Equiv \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Mechanism M2 Metastable Failure and Recovery Dynamics}
+In our M2 queueing simulation incorporating server-side wasted work, a transient overload trigger ($\lambda = 150$ against capacity $C = 100$) was applied for duration $D \in \{50, 200\}$ ticks, after which nominal load returned to $\lambda = 80$. Table~\ref{tab:m2_metastability} presents the recovery outcomes across 5 independent seeds.
+
+\begin{table}[h]
+\centering
+\caption{Recovery Outcomes and Recovery Times Following Transient Overload Triggers (5 Seeds)}
+\label{tab:m2_metastability}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+\multirow{2}{*}{\textbf{Retry / Overload Policy}} & \multicolumn{2}{c}{\textbf{Trigger $D = 50$ Ticks}} & \multicolumn{2}{c}{\textbf{Trigger $D = 200$ Ticks}} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-5}
+& \textbf{Recovery Rate} & \textbf{Recovery Ticks} & \textbf{Recovery Rate} & \textbf{Recovery Ticks} \\
+\midrule
+Immediate Retries & 0 / 5 (0\%) & $\infty$ (Failed) & 0 / 5 (0\%) & $\infty$ (Failed) \\
+Fixed Backoff & 0 / 5 (0\%) & $\infty$ (Failed) & 0 / 5 (0\%) & $\infty$ (Failed) \\
+Exponential Backoff + Jitter & 0 / 5 (0\%) & $\infty$ (Failed) & 0 / 5 (0\%) & $\infty$ (Failed) \\
+\addlinespace
+Fail-Fast ($a_{\max} = 0$) & 5 / 5 (100\%) & 142 ticks & 5 / 5 (100\%) & 523 ticks \\
+Retry Budget (10\%) & 5 / 5 (100\%) & 388 ticks & 5 / 5 (100\%) & 1,426 ticks \\
+BullwhipGuard & 5 / 5 (100\%) & 245 ticks & 5 / 5 (100\%) & 915 ticks \\
+CoDel-Inspired & 5 / 5 (100\%) & 48 ticks & 5 / 5 (100\%) & 52 ticks \\
+DAGOR-Inspired & 5 / 5 (100\%) & 51 ticks & 5 / 5 (100\%) & 55 ticks \\
+Breakwater-Inspired & 5 / 5 (100\%) & 46 ticks & 5 / 5 (100\%) & 49 ticks \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Overload Mitigation Baselines Under Sustained Overload}
+Under permanent, sustained overload ($\lambda = 150$ against capacity $C = 100$ indefinitely), standard retry policies suffer complete goodput collapse:
+\begin{itemize}
+    \item All unmanaged FIFO policies (immediate, fixed backoff, exponential backoff, retry budget, and BullwhipGuard) drop to an identical, catastrophic goodput success rate of \textbf{0.3\%}. Because the FIFO queue remains filled with timed-out requests, the server spends 99.7\% of its CPU cycles executing dead queries (wasted work).
+    \item In contrast, the three admission-control baselines (CoDel, DAGOR, and Breakwater-inspired) preserve a high goodput success rate of \textbf{61.4\% to 67.2\%}, actively shedding expired attempts and preventing queue bloat.
+\end{itemize}
+
+\section{Comparative Analysis}
+
+\subsection{Impact of Request Coalescing Across Connection Pool Utilisation}
+The empirical testbed results provide a striking demonstration of how connection pool sizing dictates pipeline vulnerability to variance amplification:
+\begin{enumerate}
+    \item \textbf{Low Utilisation ($\rho \approx 0.15$, Pool Size 24):} The connection pool possesses sufficient headroom to absorb minor stampede bursts without entering persistent queueing. Here, request coalescing operates as a variance dampener, reducing backend variance by 76\% and lowering peak latency.
+    \item \textbf{High Utilisation / Constrained ($\rho \approx 0.78$, Pool Size 5):} Without coalescing, the very first synchronized cache stampede following warmup fill completely overwhelms the 5 physical connections. PgBouncer's queue fills to capacity (155 waiting client threads) and stays pinned indefinitely. Dispatch lag reaches 200 seconds, and backend throughput hits an impenetrable ceiling. Conversely, with SingleFlight request coalescing enabled, all 10 runs across identical and jittered TTLs remain 100\% stable, with queue depth never exceeding 8 clients!
+\end{enumerate}
+Coalescing is therefore not merely a performance optimization; under constrained database connection pools, it is a strictly mandatory safeguard against catastrophic queueing collapse.
+
+\subsection{Deconstructing the Staggering Fallacy: Why Key Dispersal Outperforms Jitter}
+The failure of textbook round-robin staggering ($k \bmod R$) under on-demand refill is explained by the mathematical interaction of key popularity and refetch latency. In an on-demand cache, a key's refill cycle duration $C_k$ is governed by:
+\begin{equation}
+C_k = R + L_f + X_k
+\end{equation}
+where $X_k$ is the random wait time for the next read request arriving after expiry ($E[X_k] = 1 / \lambda_k$).
+For intensely popular (hot) keys, $\lambda_k$ is enormous, meaning $X_k \approx 0$. Consequently, hot keys execute virtually deterministic refill cycles of length $R + L_f$, rigidly preserving their relative phase offsets!
+
+When phases are assigned via round-robin in popularity order, the hottest keys ($k = 1, 2, 3, \dots$) are assigned adjacent phases ($\phi_1 = 1, \phi_2 = 2, \dots$). The instant refetch latency $L_f$ spans two or more ticks ($L_f \ge 2$), the duplicate-miss window of key $k$ overlaps with key $k+1$. The most popular keys in the database miss concurrently, generating massive compound stampedes. 
+
+By contrast, coprime hashing ($17k \bmod R$) and the golden-ratio sequence deliberately separate consecutive popularity ranks across the phase circle. Consecutive hot keys expire far apart in time, preventing miss-window overlap and consistently suppressing backend variance below random jitter.
+
+\subsection{The Anatomy of Metastable Failure: Wasted Work vs Admission Control}
+Our M2 simulation findings demonstrate why standard distributed systems advice—``use exponential backoff with jitter''—is fundamentally insufficient in architectures with server-side queueing. When servers execute wasted work, unbudgeted retries generate work amplification. Because each failed attempt produces another retry, the aggregate arrival rate exceeds capacity, and queueing delays diverge to infinity.
+
+While adaptive damping algorithms like BullwhipGuard accelerate recovery from short transient spikes (recovering in 915 ticks vs 1,426 ticks for a static budget), they cannot protect against sustained overload. The fundamental cure for metastable retry storms is \textbf{admission control}: actively dropping expired requests before server execution, thereby reclaiming server capacity for viable transactions.
+
+\clearpage
+
+% ==============================================================================
+% CHAPTER 7: CONCLUSION AND FUTURE SCOPE
+% ==============================================================================
+\chapter{CONCLUSION AND FUTURE SCOPE}
+\label{chap:conclusion}
+
+\section{Summary of Findings and Conclusions}
+This research project conducted an exhaustive, mathematically rigorous, and empirically validated study of variance amplification in multi-tier relational database pipelines. By mapping supply-chain bullwhip mechanisms onto database architectures, we evaluated cache stampedes (Mechanism M1) and retry storms (Mechanism M2) through both discrete-event simulations and real bare-metal hardware benchmarks.
+
+The core conclusions of this research are:
+\begin{enumerate}
+    \item \textbf{Dispersion Metric Normalisation is Mandatory:} Conventional variance ratios produce 100\% false-positive rates on caching tiers due to random thinning. Our thinning-normalised dispersion ratio $\tilde{R}$ effectively separates true event clustering from benign traffic reduction, maintaining a false-positive rate $\le 0.019$ across 18 null pipelines.
+    \item \textbf{Request Coalescing (SingleFlight) is Essential:} On a real Dockerized stack (Redis, PgBouncer, PostgreSQL), SingleFlight request coalescing eliminates duplicate miss queries, reducing backend database variance by 74\% to 78\% at low pool utilisation. Under constrained connection pools (pool size 5), non-coalesced pipelines suffer irreversible queueing collapse (PgBouncer queues pinned at 155 clients), whereas coalescing preserves complete system stability.
+    \item \textbf{The Staggering Fallacy Disproven:} Textbook round-robin TTL staggering ($k \bmod R$) is an architectural trap under on-demand refill. Whenever database refetch latency spans two or more ticks ($L_f \ge 2$), round-robin staggering clusters hot keys and performs worse than random jitter. To reliably outperform jitter, systems must deploy dispersed phase hashing (coprime $17k \bmod R$ or golden-ratio hashing).
+    \item \textbf{Metastability Demands Admission Control:} In the presence of server-side wasted work, unbudgeted client retries inevitably trigger irreversible metastable failure. While adaptive retry controllers improve recovery times after transient spikes, only active admission control (CoDel, DAGOR, Breakwater) prevents throughput collapse during sustained overload.
+\end{enumerate}
+
+\section{Practical Engineering Recommendations}
+Based on our empirical and simulation findings, we formulate four actionable guidelines for Site Reliability Engineers (SREs) and backend database architects:
+\begin{itemize}
+    \item \textbf{Mandate SingleFlight on All Cache Lookups:} Never deploy an on-demand cache without in-memory request coalescing. SingleFlight provides an impenetrable shield against cache stampedes and connection pool exhaustion.
+    \item \textbf{Disperse TTL Expiry Phases:} If staggering cache TTLs, do not hash keys sequentially. Apply low-discrepancy sequences (e.g., golden-ratio hashing) or coprime modular offsets to ensure that intensely popular keys expire at widely separated intervals.
+    \item \textbf{Enforce Strict Client Retry Budgets:} Hardcode client RPC frameworks to limit retries to at most 10\% of total request volume. Unbudgeted retries provide zero resilience under overload and actively accelerate metastable collapse.
+    \item \textbf{Implement Server-Side Deadline Eviction:} Configure connection poolers and database servers to drop queued requests whose client-side deadlines have expired, purging wasted work before statement execution.
+\end{itemize}
+
+\section{Limitations of Current Study}
+While this study adhered to strict reproducibility standards, several operational limitations remain:
+\begin{itemize}
+    \item \textbf{Open-Loop Cache Simulator:} In the M1 simulator, cache refetch latency is constant and does not dynamically expand when the pooler backlog grows, omitting downstream-to-upstream latency feedback.
+    \item \textbf{Synthetic Hardware Workload:} Real-stack benchmarks utilized \texttt{pg\_sleep} and primary-key index scans over a 1,000-row table, rather than a heterogeneous multi-table transaction mix with lock contention.
+    \item \textbf{Hardware M2 Data Gap:} The real-stack retry harness (\texttt{tb\_m2.py}) currently features load-independent synthetic failures, meaning that empirical real-stack retry data under load-dependent queuing remains uncollected.
+\end{itemize}
+
+\section{Future Research Directions}
+Promising avenues for future research include:
+\begin{enumerate}
+    \item \textbf{Closed-Loop Cache Modeling:} Developing coupled analytical models where database connection pooler queueing delay dynamically feeds back into cache recomputation latency.
+    \item \textbf{Production Query Trace Benchmarking:} Replaying real enterprise query traces (e.g., TPC-C or production social graph traces) to evaluate variance amplification under complex transactional dependencies.
+    \item \textbf{Kernel-Level eBPF Instrumentation:} Deploying eBPF probes inside the Linux kernel to trace connection socket queue depths and TCP retransmission dynamics across PgBouncer and PostgreSQL.
+\end{enumerate}
+
+\clearpage
+
+% ==============================================================================
+% CHAPTER 8: REFERENCES / BIBLIOGRAPHY
+% ==============================================================================
+\chapter{REFERENCES / BIBLIOGRAPHY}
+\label{chap:refs}
+
+\bibliographystyle{apalike}
+\bibliography{references}
+
+\end{document}

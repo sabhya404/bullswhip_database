@@ -1,0 +1,40 @@
+{
+  "experiment": "M2_Reverse_Rationing_Simulation",
+  "description": "Reverse variance amplification via client retry cascades, queue rationing, and metastable overload",
+  "parameters": {
+    "T_full": 1200,
+    "T_quick": 400,
+    "seeds": [101, 102, 103],
+    "windows": [1, 2, 4, 8, 16]
+  },
+  "policies": [
+    "fail_fast",
+    "immediate",
+    "fixed",
+    "exponential_jitter",
+    "retry_budget"
+  ],
+  "workloads": ["stable", "periodic", "random"],
+  "load_regimes": {
+    "normal": {
+      "lam": 60.0,
+      "cap": 100,
+      "description": "Normal Load (60 req/s, Cap 100)"
+    },
+    "threshold": {
+      "lam": 100.0,
+      "cap": 100,
+      "description": "Threshold Load (100 req/s, Cap 100)"
+    },
+    "overload": {
+      "lam": 150.0,
+      "cap": 100,
+      "description": "Severe Overload (150 req/s, Cap 100)"
+    }
+  },
+  "outputs": {
+    "markdown_report": "results/simulation/m2_results.md",
+    "json_data": "results/simulation/m2_results.json",
+    "figure": "results/figures/m2_curves.png"
+  }
+}

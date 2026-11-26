@@ -1,0 +1,1662 @@
+[
+ {
+  "id": "V1.1",
+  "desc": "deterministic fan-out x3: R unchanged (=1)",
+  "observed": 0.9999999999999999,
+  "expected": 1.0,
+  "tol": 1e-09,
+  "kind": "rel",
+  "err": 1.1102230246251565e-16,
+  "status": "PASS"
+ },
+ {
+  "id": "V1.2",
+  "desc": "deterministic fan-out x3: A scales by f^2 (=9)",
+  "observed": 9.0,
+  "expected": 9.0,
+  "tol": 1e-09,
+  "kind": "rel",
+  "err": 0.0,
+  "status": "PASS"
+ },
+ {
+  "id": "V1.3",
+  "desc": "deterministic fan-out x3: G = 3",
+  "observed": 3.0,
+  "expected": 3.0,
+  "tol": 1e-09,
+  "kind": "rel",
+  "err": 0.0,
+  "status": "PASS"
+ },
+ {
+  "id": "V1.4",
+  "desc": "telescoping: A01*A12 = A02",
+  "observed": 2.0060494484947693,
+  "expected": 2.0060494484947693,
+  "tol": 1e-09,
+  "kind": "rel",
+  "err": 0.0,
+  "status": "PASS"
+ },
+ {
+  "id": "V1.5",
+  "desc": "telescoping: R01*R12 = R02",
+  "observed": 2.0061201483004405,
+  "expected": 2.006120148300441,
+  "tol": 1e-09,
+  "kind": "rel",
+  "err": 2.220446049250313e-16,
+  "status": "PASS"
+ },
+ {
+  "id": "V1.6",
+  "desc": "pure 7-tick delay leaves A unchanged (=1)",
+  "observed": 1.0000051119244189,
+  "expected": 1.0,
+  "tol": 0.01,
+  "kind": "rel",
+  "err": 5.1119244188768675e-06,
+  "status": "PASS"
+ },
+ {
+  "id": "V1.7",
+  "desc": "pure 7-tick delay leaves R unchanged (=1)",
+  "observed": 1.0000033624384597,
+  "expected": 1.0,
+  "tol": 0.01,
+  "kind": "rel",
+  "err": 3.3624384596642187e-06,
+  "status": "PASS"
+ },
+ {
+  "id": "V1.8",
+  "desc": "Poisson Fano factor = 1 at every window (worst deviation)",
+  "observed": 0.003093058753153244,
+  "expected": 0.0,
+  "tol": 0.03,
+  "kind": "abs",
+  "err": 0.003093058753153244,
+  "status": "PASS"
+ },
+ {
+  "id": "V1.9",
+  "desc": "periodic Poisson: raw Fano is inflated by the seasonal swing (>2)",
+  "observed": 3.5045334854092274,
+  "expected": 2.0,
+  "tol": 0.0,
+  "kind": "ge",
+  "err": -1.5045334854092274,
+  "status": "PASS"
+ },
+ {
+  "id": "V1.10",
+  "desc": "periodic Poisson: deseasonalised Fano = 1",
+  "observed": 1.004147393220637,
+  "expected": 1.0,
+  "tol": 0.04,
+  "kind": "rel",
+  "err": 0.004147393220637063,
+  "status": "PASS"
+ },
+ {
+  "id": "V1.11",
+  "desc": "SQL aggregates reproduce numpy G, A, R (worst relative difference)",
+  "observed": 1.887379141862766e-14,
+  "expected": 0.0,
+  "tol": 1e-09,
+  "kind": "abs",
+  "err": 1.887379141862766e-14,
+  "status": "PASS"
+ },
+ {
+  "id": "V2.rho0.3.v0",
+  "desc": "Lee Thm 1 variance ratio (rho=0.3, v=0)",
+  "observed": 1.5461060354716016,
+  "expected": 1.5460000000000003,
+  "tol": 0.03,
+  "kind": "rel",
+  "err": 6.858698033718191e-05,
+  "status": "PASS"
+ },
+ {
+  "id": "V2.rho0.3.v1",
+  "desc": "Lee Thm 1 variance ratio (rho=0.3, v=1)",
+  "observed": 1.7582040407973596,
+  "expected": 1.7589400000000002,
+  "tol": 0.03,
+  "kind": "rel",
+  "err": 0.00041841063517833454,
+  "status": "PASS"
+ },
+ {
+  "id": "V2.rho0.3.v3",
+  "desc": "Lee Thm 1 variance ratio (rho=0.3, v=3)",
+  "observed": 1.8501097645406728,
+  "expected": 1.8481340140000002,
+  "tol": 0.03,
+  "kind": "rel",
+  "err": 0.0010690515545441759,
+  "status": "PASS"
+ },
+ {
+  "id": "V2.rho0.6.v0",
+  "desc": "Lee Thm 1 variance ratio (rho=0.6, v=0)",
+  "observed": 1.7696670771646068,
+  "expected": 1.7679999999999998,
+  "tol": 0.03,
+  "kind": "rel",
+  "err": 0.0009429169483070599,
+  "status": "PASS"
+ },
+ {
+  "id": "V2.rho0.6.v1",
+  "desc": "Lee Thm 1 variance ratio (rho=0.6, v=1)",
+  "observed": 2.504266049567058,
+  "expected": 2.50528,
+  "tol": 0.03,
+  "kind": "rel",
+  "err": 0.00040472539314651,
+  "status": "PASS"
+ },
+ {
+  "id": "V2.rho0.6.v3",
+  "desc": "Lee Thm 1 variance ratio (rho=0.6, v=3)",
+  "observed": 3.4045135346544173,
+  "expected": 3.408153088,
+  "tol": 0.03,
+  "kind": "rel",
+  "err": 0.001067896086709763,
+  "status": "PASS"
+ },
+ {
+  "id": "V2.rho0.9.v0",
+  "desc": "Lee Thm 1 variance ratio (rho=0.9, v=0)",
+  "observed": 1.3426507649340027,
+  "expected": 1.3419999999999999,
+  "tol": 0.03,
+  "kind": "rel",
+  "err": 0.00048492170939118395,
+  "status": "PASS"
+ },
+ {
+  "id": "V2.rho0.9.v1",
+  "desc": "Lee Thm 1 variance ratio (rho=0.9, v=1)",
+  "observed": 1.9223668051995202,
+  "expected": 1.9268199999999998,
+  "tol": 0.03,
+  "kind": "rel",
+  "err": 0.0023111628488803326,
+  "status": "PASS"
+ },
+ {
+  "id": "V2.rho0.9.v3",
+  "desc": "Lee Thm 1 variance ratio (rho=0.9, v=3)",
+  "observed": 3.533444882948923,
+  "expected": 3.534948802,
+  "tol": 0.03,
+  "kind": "rel",
+  "err": 0.0004254429513168567,
+  "status": "PASS"
+ },
+ {
+  "id": "V3.L1.p3",
+  "desc": "Chen single-stage ratio equals bound at zero safety stock (L=1, p=3)",
+  "observed": 1.8896058762416035,
+  "expected": 1.8888888888888888,
+  "tol": 0.015,
+  "kind": "rel",
+  "err": 0.0003795815396725466,
+  "status": "PASS"
+ },
+ {
+  "id": "V3.L1.p5",
+  "desc": "Chen single-stage ratio equals bound at zero safety stock (L=1, p=5)",
+  "observed": 1.4799709246398423,
+  "expected": 1.48,
+  "tol": 0.015,
+  "kind": "rel",
+  "err": 1.9645513620103472e-05,
+  "status": "PASS"
+ },
+ {
+  "id": "V3.L1.p10",
+  "desc": "Chen single-stage ratio equals bound at zero safety stock (L=1, p=10)",
+  "observed": 1.2198622972114,
+  "expected": 1.22,
+  "tol": 0.015,
+  "kind": "rel",
+  "err": 0.00011287113819680172,
+  "status": "PASS"
+ },
+ {
+  "id": "V3.L2.p3",
+  "desc": "Chen single-stage ratio equals bound at zero safety stock (L=2, p=3)",
+  "observed": 3.2240156773133806,
+  "expected": 3.222222222222222,
+  "tol": 0.015,
+  "kind": "rel",
+  "err": 0.0005565895110493102,
+  "status": "PASS"
+ },
+ {
+  "id": "V3.L2.p5",
+  "desc": "Chen single-stage ratio equals bound at zero safety stock (L=2, p=5)",
+  "observed": 2.119932290154398,
+  "expected": 2.12,
+  "tol": 0.015,
+  "kind": "rel",
+  "err": 3.193860641603763e-05,
+  "status": "PASS"
+ },
+ {
+  "id": "V3.L2.p10",
+  "desc": "Chen single-stage ratio equals bound at zero safety stock (L=2, p=10)",
+  "observed": 1.4796979788123636,
+  "expected": 1.48,
+  "tol": 0.015,
+  "kind": "rel",
+  "err": 0.00020406837002451272,
+  "status": "PASS"
+ },
+ {
+  "id": "V3.L4.p3",
+  "desc": "Chen single-stage ratio equals bound at zero safety stock (L=4, p=3)",
+  "observed": 7.227245166377069,
+  "expected": 7.222222222222221,
+  "tol": 0.015,
+  "kind": "rel",
+  "err": 0.0006954845752866756,
+  "status": "PASS"
+ },
+ {
+  "id": "V3.L4.p5",
+  "desc": "Chen single-stage ratio equals bound at zero safety stock (L=4, p=5)",
+  "observed": 3.879826121927683,
+  "expected": 3.88,
+  "tol": 0.015,
+  "kind": "rel",
+  "err": 4.4813936164178614e-05,
+  "status": "PASS"
+ },
+ {
+  "id": "V3.L4.p10",
+  "desc": "Chen single-stage ratio equals bound at zero safety stock (L=4, p=10)",
+  "observed": 2.1192934856771783,
+  "expected": 2.12,
+  "tol": 0.015,
+  "kind": "rel",
+  "err": 0.000333261473029145,
+  "status": "PASS"
+ },
+ {
+  "id": "V3.chain.distinct p",
+  "desc": "multi-stage ratio matches exact filter-norm formula (distinct p)",
+  "observed": 4.718469897654397,
+  "expected": 4.71591836734694,
+  "tol": 0.03,
+  "kind": "rel",
+  "err": 0.0005410463262307541,
+  "status": "PASS"
+ },
+ {
+  "id": "V3.bound.distinct p",
+  "desc": "multi-stage ratio >= product of single-stage bounds (distinct p)",
+  "observed": 4.718469897654397,
+  "expected": 4.715918367346939,
+  "tol": 0.03,
+  "kind": "ge",
+  "err": -0.0025515303074579165,
+  "status": "PASS"
+ },
+ {
+  "id": "V3.chain.equal p",
+  "desc": "multi-stage ratio matches exact filter-norm formula (equal p)",
+  "observed": 7.264957181800139,
+  "expected": 7.265599999999998,
+  "tol": 0.03,
+  "kind": "rel",
+  "err": 8.847420720370369e-05,
+  "status": "PASS"
+ },
+ {
+  "id": "V3.bound.equal p",
+  "desc": "multi-stage ratio >= product of single-stage bounds (equal p)",
+  "observed": 7.264957181800139,
+  "expected": 6.1904,
+  "tol": 0.03,
+  "kind": "ge",
+  "err": -1.074557181800139,
+  "status": "PASS"
+ },
+ {
+  "id": "V3.chain.three stages",
+  "desc": "multi-stage ratio matches exact filter-norm formula (three stages)",
+  "observed": 8.91494340870364,
+  "expected": 8.90784580498866,
+  "tol": 0.03,
+  "kind": "rel",
+  "err": 0.0007967811601550245,
+  "status": "PASS"
+ },
+ {
+  "id": "V3.bound.three stages",
+  "desc": "multi-stage ratio >= product of single-stage bounds (three stages)",
+  "observed": 8.91494340870364,
+  "expected": 8.907845804988662,
+  "tol": 0.03,
+  "kind": "ge",
+  "err": -0.007097603714978362,
+  "status": "PASS"
+ },
+ {
+  "id": "V4.correlated",
+  "desc": "Lee Thm 3 total-order variance, correlated ordering",
+  "observed": 846800.0184091999,
+  "expected": 846768.0,
+  "tol": 0.03,
+  "kind": "rel",
+  "err": 3.781249315037982e-05,
+  "status": "PASS"
+ },
+ {
+  "id": "V4.mean.correlated",
+  "desc": "mean total orders = N m (correlated)",
+  "observed": 460.0084899613459,
+  "expected": 460.0,
+  "tol": 0.01,
+  "kind": "rel",
+  "err": 1.8456437708591622e-05,
+  "status": "PASS"
+ },
+ {
+  "id": "V4.random",
+  "desc": "Lee Thm 3 total-order variance, random ordering",
+  "observed": 37176.000554707316,
+  "expected": 37168.0,
+  "tol": 0.03,
+  "kind": "rel",
+  "err": 0.0002152538395210346,
+  "status": "PASS"
+ },
+ {
+  "id": "V4.mean.random",
+  "desc": "mean total orders = N m (random)",
+  "observed": 459.8587232720759,
+  "expected": 460.0,
+  "tol": 0.01,
+  "kind": "rel",
+  "err": 0.0003071233215741209,
+  "status": "PASS"
+ },
+ {
+  "id": "V4.balanced",
+  "desc": "Lee Thm 3 total-order variance, balanced ordering",
+  "observed": 2766.3173721033368,
+  "expected": 2768.0,
+  "tol": 0.03,
+  "kind": "rel",
+  "err": 0.0006078858008176091,
+  "status": "PASS"
+ },
+ {
+  "id": "V4.mean.balanced",
+  "desc": "mean total orders = N m (balanced)",
+  "observed": 460.003693888361,
+  "expected": 460.0,
+  "tol": 0.01,
+  "kind": "rel",
+  "err": 8.030192089059085e-06,
+  "status": "PASS"
+ },
+ {
+  "id": "V4.order",
+  "desc": "ordering correlated >= random >= balanced",
+  "observed": 1.0,
+  "expected": 1.0,
+  "tol": 0.0,
+  "kind": "abs",
+  "err": 0.0,
+  "status": "PASS"
+ },
+ {
+  "id": "V5.N23.R5.correlated",
+  "desc": "refill per-tick variance (N=23, R=5, correlated)",
+  "observed": 84.64008464008462,
+  "expected": 84.64,
+  "tol": 0.02,
+  "kind": "rel",
+  "err": 1.0000009997845893e-06,
+  "status": "PASS"
+ },
+ {
+  "id": "V5.N23.R5.correlated.F",
+  "desc": "refill Fano factor (N=23, R=5, correlated)",
+  "observed": 18.400018400018396,
+  "expected": 18.400000000000002,
+  "tol": 0.02,
+  "kind": "rel",
+  "err": 1.0000009997845893e-06,
+  "status": "PASS"
+ },
+ {
+  "id": "V5.N23.R5.random",
+  "desc": "refill per-tick variance (N=23, R=5, random)",
+  "observed": 3.693113693113693,
+  "expected": 3.68,
+  "tol": 0.02,
+  "kind": "rel",
+  "err": 0.003563503563503545,
+  "status": "PASS"
+ },
+ {
+  "id": "V5.N23.R5.random.F",
+  "desc": "refill Fano factor (N=23, R=5, random)",
+  "observed": 0.8028508028508029,
+  "expected": 0.8,
+  "tol": 0.02,
+  "kind": "rel",
+  "err": 0.003563503563503545,
+  "status": "PASS"
+ },
+ {
+  "id": "V5.N23.R5.balanced",
+  "desc": "refill per-tick variance (N=23, R=5, balanced)",
+  "observed": 0.24000024000023995,
+  "expected": 0.24,
+  "tol": 0.02,
+  "kind": "rel",
+  "err": 1.0000009997845893e-06,
+  "status": "PASS"
+ },
+ {
+  "id": "V5.N23.R5.balanced.F",
+  "desc": "refill Fano factor (N=23, R=5, balanced)",
+  "observed": 0.05217396521744347,
+  "expected": 0.052173913043478265,
+  "tol": 0.02,
+  "kind": "rel",
+  "err": 1.0000009997845893e-06,
+  "status": "PASS"
+ },
+ {
+  "id": "V5.N100.R10.correlated",
+  "desc": "refill per-tick variance (N=100, R=10, correlated)",
+  "observed": 900.0009000009,
+  "expected": 900.0,
+  "tol": 0.02,
+  "kind": "rel",
+  "err": 1.000001000006634e-06,
+  "status": "PASS"
+ },
+ {
+  "id": "V5.N100.R10.correlated.F",
+  "desc": "refill Fano factor (N=100, R=10, correlated)",
+  "observed": 90.00009000009,
+  "expected": 90.0,
+  "tol": 0.02,
+  "kind": "rel",
+  "err": 1.000001000006634e-06,
+  "status": "PASS"
+ },
+ {
+  "id": "V5.N100.R10.random",
+  "desc": "refill per-tick variance (N=100, R=10, random)",
+  "observed": 9.000571000571,
+  "expected": 9.0,
+  "tol": 0.02,
+  "kind": "rel",
+  "err": 6.344450788886569e-05,
+  "status": "PASS"
+ },
+ {
+  "id": "V5.N100.R10.random.F",
+  "desc": "refill Fano factor (N=100, R=10, random)",
+  "observed": 0.9000571000571,
+  "expected": 0.9,
+  "tol": 0.02,
+  "kind": "rel",
+  "err": 6.344450788886569e-05,
+  "status": "PASS"
+ },
+ {
+  "id": "V5.N100.R10.balanced",
+  "desc": "refill variance is zero (N=100, R=10, balanced)",
+  "observed": 0.0,
+  "expected": 0.0,
+  "tol": 1e-09,
+  "kind": "abs",
+  "err": 0.0,
+  "status": "PASS"
+ },
+ {
+  "id": "V5.N64.R8.correlated",
+  "desc": "refill per-tick variance (N=64, R=8, correlated)",
+  "observed": 448.000448000448,
+  "expected": 448.0,
+  "tol": 0.02,
+  "kind": "rel",
+  "err": 1.000001000006634e-06,
+  "status": "PASS"
+ },
+ {
+  "id": "V5.N64.R8.correlated.F",
+  "desc": "refill Fano factor (N=64, R=8, correlated)",
+  "observed": 56.000056000056,
+  "expected": 56.0,
+  "tol": 0.02,
+  "kind": "rel",
+  "err": 1.000001000006634e-06,
+  "status": "PASS"
+ },
+ {
+  "id": "V5.N64.R8.random",
+  "desc": "refill per-tick variance (N=64, R=8, random)",
+  "observed": 7.012019012019012,
+  "expected": 7.0,
+  "tol": 0.02,
+  "kind": "rel",
+  "err": 0.0017170017170016205,
+  "status": "PASS"
+ },
+ {
+  "id": "V5.N64.R8.random.F",
+  "desc": "refill Fano factor (N=64, R=8, random)",
+  "observed": 0.8765023765023765,
+  "expected": 0.875,
+  "tol": 0.02,
+  "kind": "rel",
+  "err": 0.0017170017170016205,
+  "status": "PASS"
+ },
+ {
+  "id": "V5.N64.R8.balanced",
+  "desc": "refill variance is zero (N=64, R=8, balanced)",
+  "observed": 0.0,
+  "expected": 0.0,
+  "tol": 1e-09,
+  "kind": "abs",
+  "err": 0.0,
+  "status": "PASS"
+ },
+ {
+  "id": "V6.poisson.deterministic f=3.d1",
+  "desc": "R equals fan-out null 1+cF2/F_up (poisson upstream, deterministic f=3, delta=1)",
+  "observed": 1.0000000000000002,
+  "expected": 1.0,
+  "tol": 0.03,
+  "kind": "rel",
+  "err": 2.220446049250313e-16,
+  "status": "PASS"
+ },
+ {
+  "id": "V6.poisson.deterministic f=3.d1.Rt",
+  "desc": "adjusted ratio R~ = 1 (poisson upstream, deterministic f=3, delta=1)",
+  "observed": 1.0000000000000002,
+  "expected": 1.0,
+  "tol": 0.03,
+  "kind": "rel",
+  "err": 2.220446049250313e-16,
+  "status": "PASS"
+ },
+ {
+  "id": "V6.poisson.deterministic f=3.d10",
+  "desc": "R equals fan-out null 1+cF2/F_up (poisson upstream, deterministic f=3, delta=10)",
+  "observed": 1.0000000000000002,
+  "expected": 1.0,
+  "tol": 0.03,
+  "kind": "rel",
+  "err": 2.220446049250313e-16,
+  "status": "PASS"
+ },
+ {
+  "id": "V6.poisson.deterministic f=3.d10.Rt",
+  "desc": "adjusted ratio R~ = 1 (poisson upstream, deterministic f=3, delta=10)",
+  "observed": 1.0000000000000002,
+  "expected": 1.0,
+  "tol": 0.03,
+  "kind": "rel",
+  "err": 2.220446049250313e-16,
+  "status": "PASS"
+ },
+ {
+  "id": "V6.poisson.bernoulli m=0.3.d1",
+  "desc": "R equals fan-out null 1+cF2/F_up (poisson upstream, bernoulli m=0.3, delta=1)",
+  "observed": 3.336357372362392,
+  "expected": 3.334070222322025,
+  "tol": 0.03,
+  "kind": "rel",
+  "err": 0.0006859933618237335,
+  "status": "PASS"
+ },
+ {
+  "id": "V6.poisson.bernoulli m=0.3.d1.Rt",
+  "desc": "adjusted ratio R~ = 1 (poisson upstream, bernoulli m=0.3, delta=1)",
+  "observed": 1.0006859933618237,
+  "expected": 1.0,
+  "tol": 0.03,
+  "kind": "rel",
+  "err": 0.0006859933618237335,
+  "status": "PASS"
+ },
+ {
+  "id": "V6.poisson.bernoulli m=0.3.d10",
+  "desc": "R equals fan-out null 1+cF2/F_up (poisson upstream, bernoulli m=0.3, delta=10)",
+  "observed": 3.3383382814465707,
+  "expected": 3.327881590760566,
+  "tol": 0.03,
+  "kind": "rel",
+  "err": 0.0031421462575580428,
+  "status": "PASS"
+ },
+ {
+  "id": "V6.poisson.bernoulli m=0.3.d10.Rt",
+  "desc": "adjusted ratio R~ = 1 (poisson upstream, bernoulli m=0.3, delta=10)",
+  "observed": 1.003142146257558,
+  "expected": 1.0,
+  "tol": 0.03,
+  "kind": "rel",
+  "err": 0.0031421462575580428,
+  "status": "PASS"
+ },
+ {
+  "id": "V6.poisson.poisson f=2.d1",
+  "desc": "R equals fan-out null 1+cF2/F_up (poisson upstream, poisson f=2, delta=1)",
+  "observed": 1.4991674841456974,
+  "expected": 1.5001579047832911,
+  "tol": 0.03,
+  "kind": "rel",
+  "err": 0.000660210924753768,
+  "status": "PASS"
+ },
+ {
+  "id": "V6.poisson.poisson f=2.d1.Rt",
+  "desc": "adjusted ratio R~ = 1 (poisson upstream, poisson f=2, delta=1)",
+  "observed": 0.9993397890752462,
+  "expected": 1.0,
+  "tol": 0.03,
+  "kind": "rel",
+  "err": 0.000660210924753768,
+  "status": "PASS"
+ },
+ {
+  "id": "V6.poisson.poisson f=2.d10",
+  "desc": "R equals fan-out null 1+cF2/F_up (poisson upstream, poisson f=2, delta=10)",
+  "observed": 1.4957026128042783,
+  "expected": 1.4988317694486926,
+  "tol": 0.03,
+  "kind": "rel",
+  "err": 0.0020877303965642913,
+  "status": "PASS"
+ },
+ {
+  "id": "V6.poisson.poisson f=2.d10.Rt",
+  "desc": "adjusted ratio R~ = 1 (poisson upstream, poisson f=2, delta=10)",
+  "observed": 0.9979122696034357,
+  "expected": 1.0,
+  "tol": 0.03,
+  "kind": "rel",
+  "err": 0.0020877303965642913,
+  "status": "PASS"
+ },
+ {
+  "id": "V6.poisson.geometric f=2.d1",
+  "desc": "R equals fan-out null 1+cF2/F_up (poisson upstream, geometric f=2, delta=1)",
+  "observed": 2.5013882351592187,
+  "expected": 2.500473714349873,
+  "tol": 0.03,
+  "kind": "rel",
+  "err": 0.0003657390214091283,
+  "status": "PASS"
+ },
+ {
+  "id": "V6.poisson.geometric f=2.d1.Rt",
+  "desc": "adjusted ratio R~ = 1 (poisson upstream, geometric f=2, delta=1)",
+  "observed": 1.0003657390214091,
+  "expected": 1.0,
+  "tol": 0.03,
+  "kind": "rel",
+  "err": 0.0003657390214091283,
+  "status": "PASS"
+ },
+ {
+  "id": "V6.poisson.geometric f=2.d10",
+  "desc": "R equals fan-out null 1+cF2/F_up (poisson upstream, geometric f=2, delta=10)",
+  "observed": 2.500156100215634,
+  "expected": 2.496495308346078,
+  "tol": 0.03,
+  "kind": "rel",
+  "err": 0.0014663724210968176,
+  "status": "PASS"
+ },
+ {
+  "id": "V6.poisson.geometric f=2.d10.Rt",
+  "desc": "adjusted ratio R~ = 1 (poisson upstream, geometric f=2, delta=10)",
+  "observed": 1.0014663724210968,
+  "expected": 1.0,
+  "tol": 0.03,
+  "kind": "rel",
+  "err": 0.0014663724210968176,
+  "status": "PASS"
+ },
+ {
+  "id": "V6.overdispersed.deterministic f=3.d1",
+  "desc": "R equals fan-out null 1+cF2/F_up (overdispersed upstream, deterministic f=3, delta=1)",
+  "observed": 1.0000000000000002,
+  "expected": 1.0,
+  "tol": 0.03,
+  "kind": "rel",
+  "err": 2.220446049250313e-16,
+  "status": "PASS"
+ },
+ {
+  "id": "V6.overdispersed.deterministic f=3.d1.Rt",
+  "desc": "adjusted ratio R~ = 1 (overdispersed upstream, deterministic f=3, delta=1)",
+  "observed": 1.0000000000000002,
+  "expected": 1.0,
+  "tol": 0.03,
+  "kind": "rel",
+  "err": 2.220446049250313e-16,
+  "status": "PASS"
+ },
+ {
+  "id": "V6.overdispersed.deterministic f=3.d10",
+  "desc": "R equals fan-out null 1+cF2/F_up (overdispersed upstream, deterministic f=3, delta=10)",
+  "observed": 1.0000000000000002,
+  "expected": 1.0,
+  "tol": 0.03,
+  "kind": "rel",
+  "err": 2.220446049250313e-16,
+  "status": "PASS"
+ },
+ {
+  "id": "V6.overdispersed.deterministic f=3.d10.Rt",
+  "desc": "adjusted ratio R~ = 1 (overdispersed upstream, deterministic f=3, delta=10)",
+  "observed": 1.0000000000000002,
+  "expected": 1.0,
+  "tol": 0.03,
+  "kind": "rel",
+  "err": 2.220446049250313e-16,
+  "status": "PASS"
+ },
+ {
+  "id": "V6.overdispersed.bernoulli m=0.3.d1",
+  "desc": "R equals fan-out null 1+cF2/F_up (overdispersed upstream, bernoulli m=0.3, delta=1)",
+  "observed": 1.4025785041415284,
+  "expected": 1.4030332747698955,
+  "tol": 0.03,
+  "kind": "rel",
+  "err": 0.00032413388659058295,
+  "status": "PASS"
+ },
+ {
+  "id": "V6.overdispersed.bernoulli m=0.3.d1.Rt",
+  "desc": "adjusted ratio R~ = 1 (overdispersed upstream, bernoulli m=0.3, delta=1)",
+  "observed": 0.9996758661134094,
+  "expected": 1.0,
+  "tol": 0.03,
+  "kind": "rel",
+  "err": 0.00032413388659058295,
+  "status": "PASS"
+ },
+ {
+  "id": "V6.overdispersed.bernoulli m=0.3.d10",
+  "desc": "R equals fan-out null 1+cF2/F_up (overdispersed upstream, bernoulli m=0.3, delta=10)",
+  "observed": 1.085269308942993,
+  "expected": 1.0863304446836324,
+  "tol": 0.03,
+  "kind": "rel",
+  "err": 0.000976807513618394,
+  "status": "PASS"
+ },
+ {
+  "id": "V6.overdispersed.bernoulli m=0.3.d10.Rt",
+  "desc": "adjusted ratio R~ = 1 (overdispersed upstream, bernoulli m=0.3, delta=10)",
+  "observed": 0.9990231924863816,
+  "expected": 1.0,
+  "tol": 0.03,
+  "kind": "rel",
+  "err": 0.000976807513618394,
+  "status": "PASS"
+ },
+ {
+  "id": "V6.overdispersed.poisson f=2.d1",
+  "desc": "R equals fan-out null 1+cF2/F_up (overdispersed upstream, poisson f=2, delta=1)",
+  "observed": 1.085902951917516,
+  "expected": 1.0863642731649776,
+  "tol": 0.03,
+  "kind": "rel",
+  "err": 0.000424646924477301,
+  "status": "PASS"
+ },
+ {
+  "id": "V6.overdispersed.poisson f=2.d1.Rt",
+  "desc": "adjusted ratio R~ = 1 (overdispersed upstream, poisson f=2, delta=1)",
+  "observed": 0.9995753530755227,
+  "expected": 1.0,
+  "tol": 0.03,
+  "kind": "rel",
+  "err": 0.000424646924477301,
+  "status": "PASS"
+ },
+ {
+  "id": "V6.overdispersed.poisson f=2.d10",
+  "desc": "R equals fan-out null 1+cF2/F_up (overdispersed upstream, poisson f=2, delta=10)",
+  "observed": 1.0179043880720053,
+  "expected": 1.0184993810036356,
+  "tol": 0.03,
+  "kind": "rel",
+  "err": 0.0005841858549230361,
+  "status": "PASS"
+ },
+ {
+  "id": "V6.overdispersed.poisson f=2.d10.Rt",
+  "desc": "adjusted ratio R~ = 1 (overdispersed upstream, poisson f=2, delta=10)",
+  "observed": 0.999415814145077,
+  "expected": 1.0,
+  "tol": 0.03,
+  "kind": "rel",
+  "err": 0.0005841858549230361,
+  "status": "PASS"
+ },
+ {
+  "id": "V6.overdispersed.geometric f=2.d1",
+  "desc": "R equals fan-out null 1+cF2/F_up (overdispersed upstream, geometric f=2, delta=1)",
+  "observed": 1.2592425403190868,
+  "expected": 1.2590928194949327,
+  "tol": 0.03,
+  "kind": "rel",
+  "err": 0.00011891166547517429,
+  "status": "PASS"
+ },
+ {
+  "id": "V6.overdispersed.geometric f=2.d1.Rt",
+  "desc": "adjusted ratio R~ = 1 (overdispersed upstream, geometric f=2, delta=1)",
+  "observed": 1.0001189116654752,
+  "expected": 1.0,
+  "tol": 0.03,
+  "kind": "rel",
+  "err": 0.00011891166547517429,
+  "status": "PASS"
+ },
+ {
+  "id": "V6.overdispersed.geometric f=2.d10",
+  "desc": "R equals fan-out null 1+cF2/F_up (overdispersed upstream, geometric f=2, delta=10)",
+  "observed": 1.0573252487416163,
+  "expected": 1.0554981430109065,
+  "tol": 0.03,
+  "kind": "rel",
+  "err": 0.001731036423709531,
+  "status": "PASS"
+ },
+ {
+  "id": "V6.overdispersed.geometric f=2.d10.Rt",
+  "desc": "adjusted ratio R~ = 1 (overdispersed upstream, geometric f=2, delta=10)",
+  "observed": 1.0017310364237095,
+  "expected": 1.0,
+  "tol": 0.03,
+  "kind": "rel",
+  "err": 0.001731036423709531,
+  "status": "PASS"
+ },
+ {
+  "id": "V7a.M/M/1.rho0.3",
+  "desc": "inter-departure SCV vs linking equation 1.000 (M/M/1, rho=0.3)",
+  "observed": 1.000252420542874,
+  "expected": 1.0,
+  "tol": 0.06,
+  "kind": "rel",
+  "err": 0.00025242054287399895,
+  "status": "PASS"
+ },
+ {
+  "id": "V7b.M/M/1.rho0.3",
+  "desc": "long-window (3000) departure Fano equals arrival value 1.0 (M/M/1, rho=0.3)",
+  "observed": 0.9884133432764208,
+  "expected": 1.0,
+  "tol": 0.12,
+  "kind": "rel",
+  "err": 0.01158665672357917,
+  "status": "PASS"
+ },
+ {
+  "id": "V7a.M/M/1.rho0.6",
+  "desc": "inter-departure SCV vs linking equation 1.000 (M/M/1, rho=0.6)",
+  "observed": 1.000503185106391,
+  "expected": 1.0,
+  "tol": 0.06,
+  "kind": "rel",
+  "err": 0.0005031851063910242,
+  "status": "PASS"
+ },
+ {
+  "id": "V7b.M/M/1.rho0.6",
+  "desc": "long-window (3000) departure Fano equals arrival value 1.0 (M/M/1, rho=0.6)",
+  "observed": 0.9786357852201664,
+  "expected": 1.0,
+  "tol": 0.12,
+  "kind": "rel",
+  "err": 0.021364214779833635,
+  "status": "PASS"
+ },
+ {
+  "id": "V7a.M/M/1.rho0.9",
+  "desc": "inter-departure SCV vs linking equation 1.000 (M/M/1, rho=0.9)",
+  "observed": 1.0015776694777627,
+  "expected": 1.0,
+  "tol": 0.06,
+  "kind": "rel",
+  "err": 0.001577669477762722,
+  "status": "PASS"
+ },
+ {
+  "id": "V7a.M/D/1.rho0.3",
+  "desc": "inter-departure SCV vs linking equation 0.910 (M/D/1, rho=0.3)",
+  "observed": 0.9093739683353014,
+  "expected": 0.91,
+  "tol": 0.06,
+  "kind": "rel",
+  "err": 0.0006879468842841963,
+  "status": "PASS"
+ },
+ {
+  "id": "V7b.M/D/1.rho0.3",
+  "desc": "long-window (3000) departure Fano equals arrival value 1.0 (M/D/1, rho=0.3)",
+  "observed": 0.9585536122634355,
+  "expected": 1.0,
+  "tol": 0.12,
+  "kind": "rel",
+  "err": 0.041446387736564505,
+  "status": "PASS"
+ },
+ {
+  "id": "V7a.M/D/1.rho0.6",
+  "desc": "inter-departure SCV vs linking equation 0.640 (M/D/1, rho=0.6)",
+  "observed": 0.6409385666604325,
+  "expected": 0.64,
+  "tol": 0.06,
+  "kind": "rel",
+  "err": 0.0014665104069258028,
+  "status": "PASS"
+ },
+ {
+  "id": "V7b.M/D/1.rho0.6",
+  "desc": "long-window (3000) departure Fano equals arrival value 1.0 (M/D/1, rho=0.6)",
+  "observed": 1.0213395864075587,
+  "expected": 1.0,
+  "tol": 0.12,
+  "kind": "rel",
+  "err": 0.02133958640755873,
+  "status": "PASS"
+ },
+ {
+  "id": "V7a.M/D/1.rho0.9",
+  "desc": "inter-departure SCV vs linking equation 0.190 (M/D/1, rho=0.9)",
+  "observed": 0.18781595747684834,
+  "expected": 0.18999999999999995,
+  "tol": 0.06,
+  "kind": "rel",
+  "err": 0.011494960648166352,
+  "status": "PASS"
+ },
+ {
+  "id": "V7a.M/H2/1.rho0.3",
+  "desc": "inter-departure SCV vs linking equation 1.270 (M/H2/1, rho=0.3)",
+  "observed": 1.2714565567349332,
+  "expected": 1.27,
+  "tol": 0.06,
+  "kind": "rel",
+  "err": 0.0011468950668764855,
+  "status": "PASS"
+ },
+ {
+  "id": "V7b.M/H2/1.rho0.3",
+  "desc": "long-window (3000) departure Fano equals arrival value 1.0 (M/H2/1, rho=0.3)",
+  "observed": 0.9978648623847799,
+  "expected": 1.0,
+  "tol": 0.12,
+  "kind": "rel",
+  "err": 0.0021351376152201063,
+  "status": "PASS"
+ },
+ {
+  "id": "V7a.M/H2/1.rho0.6",
+  "desc": "inter-departure SCV vs linking equation 2.080 (M/H2/1, rho=0.6)",
+  "observed": 2.072549131409548,
+  "expected": 2.08,
+  "tol": 0.06,
+  "kind": "rel",
+  "err": 0.0035821483607941795,
+  "status": "PASS"
+ },
+ {
+  "id": "V7b.M/H2/1.rho0.6",
+  "desc": "long-window (3000) departure Fano equals arrival value 1.0 (M/H2/1, rho=0.6)",
+  "observed": 0.9864651096706178,
+  "expected": 1.0,
+  "tol": 0.12,
+  "kind": "rel",
+  "err": 0.013534890329382154,
+  "status": "PASS"
+ },
+ {
+  "id": "V7a.M/H2/1.rho0.9",
+  "desc": "inter-departure SCV vs linking equation 3.430 (M/H2/1, rho=0.9)",
+  "observed": 3.437538187785153,
+  "expected": 3.43,
+  "tol": 0.06,
+  "kind": "rel",
+  "err": 0.0021977223863420825,
+  "status": "PASS"
+ },
+ {
+  "id": "V7a.E4/M/1.rho0.3",
+  "desc": "inter-departure SCV vs linking equation 0.318 (E4/M/1, rho=0.3)",
+  "observed": 0.37876594547090126,
+  "expected": 0.3175,
+  "tol": 0.25,
+  "kind": "rel",
+  "err": 0.1929636077823662,
+  "status": "PASS"
+ },
+ {
+  "id": "V7b.E4/M/1.rho0.3",
+  "desc": "long-window (3000) departure Fano equals arrival value 0.25 (E4/M/1, rho=0.3)",
+  "observed": 0.26466396814149945,
+  "expected": 0.25,
+  "tol": 0.12,
+  "kind": "rel",
+  "err": 0.0586558725659978,
+  "status": "PASS"
+ },
+ {
+  "id": "V7a.E4/M/1.rho0.6",
+  "desc": "inter-departure SCV vs linking equation 0.520 (E4/M/1, rho=0.6)",
+  "observed": 0.6197502793141239,
+  "expected": 0.52,
+  "tol": 0.25,
+  "kind": "rel",
+  "err": 0.19182746021946895,
+  "status": "PASS"
+ },
+ {
+  "id": "V7b.E4/M/1.rho0.6",
+  "desc": "long-window (3000) departure Fano equals arrival value 0.25 (E4/M/1, rho=0.6)",
+  "observed": 0.2489928577065955,
+  "expected": 0.25,
+  "tol": 0.12,
+  "kind": "rel",
+  "err": 0.004028569173618046,
+  "status": "PASS"
+ },
+ {
+  "id": "V7a.E4/M/1.rho0.9",
+  "desc": "inter-departure SCV vs linking equation 0.858 (E4/M/1, rho=0.9)",
+  "observed": 0.9014401391353074,
+  "expected": 0.8575,
+  "tol": 0.25,
+  "kind": "rel",
+  "err": 0.051242144764206854,
+  "status": "PASS"
+ },
+ {
+  "id": "V7a.E4/H2/1.rho0.3",
+  "desc": "inter-departure SCV vs linking equation 0.588 (E4/H2/1, rho=0.3)",
+  "observed": 0.6724218130350781,
+  "expected": 0.5875,
+  "tol": 0.25,
+  "kind": "rel",
+  "err": 0.14454776686821802,
+  "status": "PASS"
+ },
+ {
+  "id": "V7b.E4/H2/1.rho0.3",
+  "desc": "long-window (3000) departure Fano equals arrival value 0.25 (E4/H2/1, rho=0.3)",
+  "observed": 0.25232080710534294,
+  "expected": 0.25,
+  "tol": 0.12,
+  "kind": "rel",
+  "err": 0.009283228421371748,
+  "status": "PASS"
+ },
+ {
+  "id": "V7a.E4/H2/1.rho0.6",
+  "desc": "inter-departure SCV vs linking equation 1.600 (E4/H2/1, rho=0.6)",
+  "observed": 1.7141240642321298,
+  "expected": 1.5999999999999999,
+  "tol": 0.25,
+  "kind": "rel",
+  "err": 0.07132754014508125,
+  "status": "PASS"
+ },
+ {
+  "id": "V7b.E4/H2/1.rho0.6",
+  "desc": "long-window (3000) departure Fano equals arrival value 0.25 (E4/H2/1, rho=0.6)",
+  "observed": 0.26596129540568,
+  "expected": 0.25,
+  "tol": 0.12,
+  "kind": "rel",
+  "err": 0.0638451816227199,
+  "status": "PASS"
+ },
+ {
+  "id": "V7a.E4/H2/1.rho0.9",
+  "desc": "inter-departure SCV vs linking equation 3.288 (E4/H2/1, rho=0.9)",
+  "observed": 3.3338443675833256,
+  "expected": 3.2875,
+  "tol": 0.25,
+  "kind": "rel",
+  "err": 0.014097146032950647,
+  "status": "PASS"
+ },
+ {
+  "id": "V7c.1",
+  "desc": "M/D/1 at rho=0.9 smooths: minimum departure Fano over the ladder (arrivals = 1) <= 0.2",
+  "observed": 0.09917003477205981,
+  "expected": 0.2,
+  "tol": 0.0,
+  "kind": "le",
+  "err": -0.1008299652279402,
+  "status": "PASS"
+ },
+ {
+  "id": "V7c.2",
+  "desc": "M/H2/1 at rho=0.9 amplifies: maximum departure Fano over the ladder (arrivals = 1) >= 2",
+  "observed": 3.1550802733614516,
+  "expected": 2.0,
+  "tol": 0.0,
+  "kind": "ge",
+  "err": -1.1550802733614516,
+  "status": "PASS"
+ },
+ {
+  "id": "V7d.M/D/1.rho0.9.W1",
+  "desc": "departure Fano at window 1 service times (M/D/1, rho=0.9)",
+  "observed": 0.09917003477205981,
+  "expected": 1.0,
+  "tol": 0.0,
+  "kind": "abs",
+  "err": 0.9008299652279402,
+  "status": "INFO"
+ },
+ {
+  "id": "V7d.M/D/1.rho0.9.W3",
+  "desc": "departure Fano at window 3 service times (M/D/1, rho=0.9)",
+  "observed": 0.1596686634309184,
+  "expected": 1.0,
+  "tol": 0.0,
+  "kind": "abs",
+  "err": 0.8403313365690817,
+  "status": "INFO"
+ },
+ {
+  "id": "V7d.M/D/1.rho0.9.W10",
+  "desc": "departure Fano at window 10 service times (M/D/1, rho=0.9)",
+  "observed": 0.27828948575472306,
+  "expected": 1.0,
+  "tol": 0.0,
+  "kind": "abs",
+  "err": 0.7217105142452769,
+  "status": "INFO"
+ },
+ {
+  "id": "V7d.M/D/1.rho0.9.W30",
+  "desc": "departure Fano at window 30 service times (M/D/1, rho=0.9)",
+  "observed": 0.44236260347934037,
+  "expected": 1.0,
+  "tol": 0.0,
+  "kind": "abs",
+  "err": 0.5576373965206596,
+  "status": "INFO"
+ },
+ {
+  "id": "V7d.M/D/1.rho0.9.W100",
+  "desc": "departure Fano at window 100 service times (M/D/1, rho=0.9)",
+  "observed": 0.6674259813773356,
+  "expected": 1.0,
+  "tol": 0.0,
+  "kind": "abs",
+  "err": 0.33257401862266445,
+  "status": "INFO"
+ },
+ {
+  "id": "V7d.M/D/1.rho0.9.W300",
+  "desc": "departure Fano at window 300 service times (M/D/1, rho=0.9)",
+  "observed": 0.8531467596732899,
+  "expected": 1.0,
+  "tol": 0.0,
+  "kind": "abs",
+  "err": 0.1468532403267101,
+  "status": "INFO"
+ },
+ {
+  "id": "V7d.M/D/1.rho0.9.W1000",
+  "desc": "departure Fano at window 1000 service times (M/D/1, rho=0.9)",
+  "observed": 0.9688405266546355,
+  "expected": 1.0,
+  "tol": 0.0,
+  "kind": "abs",
+  "err": 0.031159473345364508,
+  "status": "INFO"
+ },
+ {
+  "id": "V7d.M/D/1.rho0.9.W3000",
+  "desc": "departure Fano at window 3000 service times (M/D/1, rho=0.9)",
+  "observed": 0.9869379809030172,
+  "expected": 1.0,
+  "tol": 0.0,
+  "kind": "abs",
+  "err": 0.013062019096982791,
+  "status": "INFO"
+ },
+ {
+  "id": "V7d.M/H2/1.rho0.9.W1",
+  "desc": "departure Fano at window 1 service times (M/H2/1, rho=0.9)",
+  "observed": 1.4702887272857899,
+  "expected": 1.0,
+  "tol": 0.0,
+  "kind": "abs",
+  "err": 0.47028872728578985,
+  "status": "INFO"
+ },
+ {
+  "id": "V7d.M/H2/1.rho0.9.W3",
+  "desc": "departure Fano at window 3 service times (M/H2/1, rho=0.9)",
+  "observed": 2.104649221275914,
+  "expected": 1.0,
+  "tol": 0.0,
+  "kind": "abs",
+  "err": 1.1046492212759138,
+  "status": "INFO"
+ },
+ {
+  "id": "V7d.M/H2/1.rho0.9.W10",
+  "desc": "departure Fano at window 10 service times (M/H2/1, rho=0.9)",
+  "observed": 2.9256525551464154,
+  "expected": 1.0,
+  "tol": 0.0,
+  "kind": "abs",
+  "err": 1.9256525551464154,
+  "status": "INFO"
+ },
+ {
+  "id": "V7d.M/H2/1.rho0.9.W30",
+  "desc": "departure Fano at window 30 service times (M/H2/1, rho=0.9)",
+  "observed": 3.1550802733614516,
+  "expected": 1.0,
+  "tol": 0.0,
+  "kind": "abs",
+  "err": 2.1550802733614516,
+  "status": "INFO"
+ },
+ {
+  "id": "V7d.M/H2/1.rho0.9.W100",
+  "desc": "departure Fano at window 100 service times (M/H2/1, rho=0.9)",
+  "observed": 2.8938866322415846,
+  "expected": 1.0,
+  "tol": 0.0,
+  "kind": "abs",
+  "err": 1.8938866322415846,
+  "status": "INFO"
+ },
+ {
+  "id": "V7d.M/H2/1.rho0.9.W300",
+  "desc": "departure Fano at window 300 service times (M/H2/1, rho=0.9)",
+  "observed": 2.3525669179576827,
+  "expected": 1.0,
+  "tol": 0.0,
+  "kind": "abs",
+  "err": 1.3525669179576827,
+  "status": "INFO"
+ },
+ {
+  "id": "V7d.M/H2/1.rho0.9.W1000",
+  "desc": "departure Fano at window 1000 service times (M/H2/1, rho=0.9)",
+  "observed": 1.6281515977738643,
+  "expected": 1.0,
+  "tol": 0.0,
+  "kind": "abs",
+  "err": 0.6281515977738643,
+  "status": "INFO"
+ },
+ {
+  "id": "V7d.M/H2/1.rho0.9.W3000",
+  "desc": "departure Fano at window 3000 service times (M/H2/1, rho=0.9)",
+  "observed": 1.2305178597390725,
+  "expected": 1.0,
+  "tol": 0.0,
+  "kind": "abs",
+  "err": 0.23051785973907246,
+  "status": "INFO"
+ },
+ {
+  "id": "V7e.1",
+  "desc": "ordering policy amplifies at the decision period (A = Chen bound, L=2, p=5)",
+  "observed": 2.121046230133108,
+  "expected": 2.12,
+  "tol": 0.02,
+  "kind": "rel",
+  "err": 0.0004935047797678394,
+  "status": "PASS"
+ },
+ {
+  "id": "V7e.d5",
+  "desc": "A at window 5 (conservation drives it to 1 at long windows)",
+  "observed": 2.1183793717041004,
+  "expected": 1.0,
+  "tol": 0.0,
+  "kind": "abs",
+  "err": 1.1183793717041004,
+  "status": "INFO"
+ },
+ {
+  "id": "V7e.d25",
+  "desc": "A at window 25 (conservation drives it to 1 at long windows)",
+  "observed": 1.2654808974560956,
+  "expected": 1.0,
+  "tol": 0.0,
+  "kind": "abs",
+  "err": 0.2654808974560956,
+  "status": "INFO"
+ },
+ {
+  "id": "V7e.d125",
+  "desc": "A at window 125 (conservation drives it to 1 at long windows)",
+  "observed": 1.0523370879078355,
+  "expected": 1.0,
+  "tol": 0.0,
+  "kind": "abs",
+  "err": 0.05233708790783553,
+  "status": "INFO"
+ },
+ {
+  "id": "V7e.d500",
+  "desc": "A at window 500 (conservation drives it to 1 at long windows)",
+  "observed": 1.0117215650581428,
+  "expected": 1.0,
+  "tol": 0.0,
+  "kind": "abs",
+  "err": 0.011721565058142813,
+  "status": "INFO"
+ },
+ {
+  "id": "V7e.2",
+  "desc": "ordering policy conserves long-window variance (A at window 500 within 10% of 1)",
+  "observed": 1.0117215650581428,
+  "expected": 1.0,
+  "tol": 0.1,
+  "kind": "rel",
+  "err": 0.011721565058142813,
+  "status": "PASS"
+ },
+ {
+  "id": "V8.1",
+  "desc": "95% block-bootstrap CI coverage of A (true A = 2.505, 150 reps)",
+  "observed": 0.9133333333333333,
+  "expected": 0.95,
+  "tol": 0.05,
+  "kind": "ge",
+  "err": 0.036666666666666625,
+  "status": "PASS"
+ },
+ {
+  "id": "V8.2",
+  "desc": "power: real amplification (A about 2.4) is detected",
+  "observed": 1.0,
+  "expected": 0.95,
+  "tol": 0.05,
+  "kind": "ge",
+  "err": -0.050000000000000044,
+  "status": "PASS"
+ },
+ {
+  "id": "V9.deterministic x3",
+  "desc": "false-positive rate of the decision rule on a null pipeline (deterministic x3, uses R)",
+  "observed": 0.0,
+  "expected": 0.0,
+  "tol": 0.1,
+  "kind": "le",
+  "err": 0.0,
+  "status": "PASS"
+ },
+ {
+  "id": "V9.pure 5-tick delay",
+  "desc": "false-positive rate of the decision rule on a null pipeline (pure 5-tick delay, uses R)",
+  "observed": 0.0,
+  "expected": 0.0,
+  "tol": 0.1,
+  "kind": "le",
+  "err": 0.0,
+  "status": "PASS"
+ },
+ {
+  "id": "V9.bernoulli thinning m=0.3",
+  "desc": "false-positive rate of the decision rule on a null pipeline (bernoulli thinning m=0.3, uses Rt)",
+  "observed": 0.05,
+  "expected": 0.0,
+  "tol": 0.1,
+  "kind": "le",
+  "err": 0.05,
+  "status": "PASS"
+ },
+ {
+  "id": "V9.bernoulli thinning m=0.3.plainR",
+  "desc": "for contrast: false-positive rate if raw R were used (bernoulli thinning m=0.3)",
+  "observed": 1.0,
+  "expected": 0.0,
+  "tol": 0.1,
+  "kind": "le",
+  "err": 1.0,
+  "status": "INFO"
+ },
+ {
+  "id": "V9.poisson fan-out f=2",
+  "desc": "false-positive rate of the decision rule on a null pipeline (poisson fan-out f=2, uses Rt)",
+  "observed": 0.03,
+  "expected": 0.0,
+  "tol": 0.1,
+  "kind": "le",
+  "err": 0.03,
+  "status": "PASS"
+ },
+ {
+  "id": "V9.poisson fan-out f=2.plainR",
+  "desc": "for contrast: false-positive rate if raw R were used (poisson fan-out f=2)",
+  "observed": 1.0,
+  "expected": 0.0,
+  "tol": 0.1,
+  "kind": "le",
+  "err": 1.0,
+  "status": "INFO"
+ },
+ {
+  "id": "V9.width.T500",
+  "desc": "median 95% CI half-width of R~ with 500 windows (null pipeline)",
+  "observed": 0.11777054878088425,
+  "expected": 0.0,
+  "tol": 1.0,
+  "kind": "abs",
+  "err": 0.11777054878088425,
+  "status": "INFO"
+ },
+ {
+  "id": "V9.width.T2000",
+  "desc": "median 95% CI half-width of R~ with 2000 windows (null pipeline)",
+  "observed": 0.05957446043223455,
+  "expected": 0.0,
+  "tol": 1.0,
+  "kind": "abs",
+  "err": 0.05957446043223455,
+  "status": "INFO"
+ },
+ {
+  "id": "V9.width.T8000",
+  "desc": "median 95% CI half-width of R~ with 8000 windows (null pipeline)",
+  "observed": 0.030460960494686107,
+  "expected": 0.0,
+  "tol": 1.0,
+  "kind": "abs",
+  "err": 0.030460960494686107,
+  "status": "INFO"
+ },
+ {
+  "id": "V10.1",
+  "desc": "mechanism-lift point estimate equals ratio of bounds (5.92)",
+  "observed": 5.9658733166779365,
+  "expected": 5.919854280510018,
+  "tol": 0.04,
+  "kind": "rel",
+  "err": 0.007773677186519112,
+  "status": "PASS"
+ },
+ {
+  "id": "V10.2",
+  "desc": "mechanism-lift CI covers the true ratio",
+  "observed": 1.0,
+  "expected": 1.0,
+  "tol": 0.0,
+  "kind": "abs",
+  "err": 0.0,
+  "status": "PASS"
+ },
+ {
+  "id": "V10.3",
+  "desc": "mechanism-lift CI excludes 1",
+  "observed": 1.0,
+  "expected": 1.0,
+  "tol": 0.0,
+  "kind": "abs",
+  "err": 0.0,
+  "status": "PASS"
+ },
+ {
+  "id": "V11.a3.r3.f0.3",
+  "desc": "mean attempts at the bottom, 3 layers x 3 attempts, failure prob 0.3",
+  "observed": 1.426775,
+  "expected": 1.4285714285714177,
+  "tol": 0.03,
+  "kind": "rel",
+  "err": 0.001257499999992473,
+  "status": "PASS"
+ },
+ {
+  "id": "V11.a3.r3.f0.6",
+  "desc": "mean attempts at the bottom, 3 layers x 3 attempts, failure prob 0.6",
+  "observed": 2.49586,
+  "expected": 2.499997441274077,
+  "tol": 0.03,
+  "kind": "rel",
+  "err": 0.0016549782034850358,
+  "status": "PASS"
+ },
+ {
+  "id": "V11.a3.r3.f0.9",
+  "desc": "mean attempts at the bottom, 3 layers x 3 attempts, failure prob 0.9",
+  "observed": 9.449495,
+  "expected": 9.418502629969602,
+  "tol": 0.03,
+  "kind": "rel",
+  "err": 0.003290583572359118,
+  "status": "PASS"
+ },
+ {
+  "id": "V11.a3.r3.f0.99",
+  "desc": "mean attempts at the bottom, 3 layers x 3 attempts, failure prob 0.99",
+  "observed": 23.744845,
+  "expected": 23.765728565289624,
+  "tol": 0.03,
+  "kind": "rel",
+  "err": 0.0008787260711259348,
+  "status": "PASS"
+ },
+ {
+  "id": "V11.a3.r5.f0.3",
+  "desc": "mean attempts at the bottom, 5 layers x 3 attempts, failure prob 0.3",
+  "observed": 1.42804,
+  "expected": 1.4285714285714286,
+  "tol": 0.03,
+  "kind": "rel",
+  "err": 0.00037200000000003897,
+  "status": "PASS"
+ },
+ {
+  "id": "V11.a3.r5.f0.6",
+  "desc": "mean attempts at the bottom, 5 layers x 3 attempts, failure prob 0.6",
+  "observed": 2.503205,
+  "expected": 2.5,
+  "tol": 0.03,
+  "kind": "rel",
+  "err": 0.0012820000000000054,
+  "status": "PASS"
+ },
+ {
+  "id": "V11.a3.r5.f0.9",
+  "desc": "mean attempts at the bottom, 5 layers x 3 attempts, failure prob 0.9",
+  "observed": 10.01269,
+  "expected": 9.999999999923983,
+  "tol": 0.03,
+  "kind": "rel",
+  "err": 0.0012690000076112096,
+  "status": "PASS"
+ },
+ {
+  "id": "V11.a3.r5.f0.99",
+  "desc": "mean attempts at the bottom, 5 layers x 3 attempts, failure prob 0.99",
+  "observed": 91.10614,
+  "expected": 91.30334409017523,
+  "tol": 0.03,
+  "kind": "rel",
+  "err": 0.002159878065150278,
+  "status": "PASS"
+ },
+ {
+  "id": "V11.a2.r4.f0.3",
+  "desc": "mean attempts at the bottom, 4 layers x 2 attempts, failure prob 0.3",
+  "observed": 1.427135,
+  "expected": 1.428571422421897,
+  "tol": 0.03,
+  "kind": "rel",
+  "err": 0.0010054956996562447,
+  "status": "PASS"
+ },
+ {
+  "id": "V11.a2.r4.f0.6",
+  "desc": "mean attempts at the bottom, 4 layers x 2 attempts, failure prob 0.6",
+  "observed": 2.49471,
+  "expected": 2.499294722523136,
+  "tol": 0.03,
+  "kind": "rel",
+  "err": 0.001834406515493825,
+  "status": "PASS"
+ },
+ {
+  "id": "V11.a2.r4.f0.9",
+  "desc": "mean attempts at the bottom, 4 layers x 2 attempts, failure prob 0.9",
+  "observed": 8.14181,
+  "expected": 8.14697981114816,
+  "tol": 0.03,
+  "kind": "rel",
+  "err": 0.0006345678113852671,
+  "status": "PASS"
+ },
+ {
+  "id": "V11.a2.r4.f0.99",
+  "desc": "mean attempts at the bottom, 4 layers x 2 attempts, failure prob 0.99",
+  "observed": 14.8545,
+  "expected": 14.854222890512434,
+  "tol": 0.03,
+  "kind": "rel",
+  "err": 1.8655266560196893e-05,
+  "status": "PASS"
+ },
+ {
+  "id": "V11.cap",
+  "desc": "worst case (failure prob -> 1): gain approaches a**r = 243 for a=3, r=5",
+  "observed": 242.97059936185457,
+  "expected": 243.0,
+  "tol": 0.01,
+  "kind": "rel",
+  "err": 0.00012099028043388582,
+  "status": "PASS"
+ }
+]

@@ -1,0 +1,24 @@
+{
+  "system_environment": {
+    "os": "Windows-11-10.0.26200-SP0",
+    "architecture": "AMD64",
+    "cpu": "AMD Ryzen 9 6900HS with Radeon Graphics",
+    "cpu_physical_cores": 8,
+    "cpu_logical_threads": 16,
+    "ram_total_gb": 15.24,
+    "python_version": "3.14.7 (tags/v3.14.7:823f032, Aug 5 2026, 10:51:32) [MSC v.1944 64 bit (AMD64)]"
+  },
+  "database_stack": {
+    "note": "Laptop runs (Docker Desktop). The versions below were recorded on 17 Oct 2026 (results_v3/realstack/testbed_versions_2026-10-17.json); versions of the 11 Oct laptop runs were not recorded. Stages B and D and Stage A seed-1 coalesce/refresh-ahead ran on 10 Oct 2026 in a 1-CPU Ubuntu sandbox with Redis 7.0.15, PgBouncer 1.22.0 and PostgreSQL 16 (native). Images are pinned by digest in testbed/docker-compose.yml.",
+    "postgresql": "PostgreSQL 16.15 (postgres:16-alpine, Docker)",
+    "pgbouncer": "PgBouncer 1.26.0 (Docker, pinned digest)",
+    "redis": "Redis 7.4.11 (redis:7-alpine, Docker)"
+  },
+  "verified_python_packages": {
+    "numpy": "2.5.3",
+    "scipy": "1.18.1",
+    "matplotlib": "3.11.2",
+    "psycopg2-binary": "2.9.13",
+    "redis": "8.1.0"
+  }
+}

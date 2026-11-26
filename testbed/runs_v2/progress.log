@@ -1,0 +1,87 @@
+08:38:25 pre-registration sha256 73fc3ccaa044dab6c8287375cbb493035258aa97463e29762250dfb5bab891ab
+08:38:25 0/70 cells already done
+08:38:25 PgBouncer default_pool_size = 24
+08:40:56 done L identical_stable_s1 in 151s
+08:43:28 done L jitter_stable_s1 in 151s
+08:45:59 done L coalesce_stable_s1 in 151s
+08:48:31 done L jitter+coalesce_stable_s1 in 151s
+08:51:02 done L slot_stable_s1 in 151s
+08:53:34 done L slot-x17_stable_s1 in 151s
+08:53:34 PgBouncer default_pool_size = 5
+09:00:01 done H identical_stable_s1 in 387s
+09:05:54 done H jitter_stable_s1 in 352s
+09:08:25 done H coalesce_stable_s1 in 151s
+09:10:57 done H jitter+coalesce_stable_s1 in 151s
+09:10:57 PgBouncer default_pool_size = 24
+09:13:28 done F identical_stable_s1 in 151s
+09:15:59 done F jitter_stable_s1 in 151s
+09:18:31 done F slot_stable_s1 in 151s
+09:21:02 done F slot-x17_stable_s1 in 151s
+09:23:34 done L identical_stable_s2 in 151s
+09:26:05 done L jitter_stable_s2 in 151s
+09:28:36 done L coalesce_stable_s2 in 151s
+09:31:08 done L jitter+coalesce_stable_s2 in 151s
+09:33:39 done L slot_stable_s2 in 151s
+19:23:11 INFRASTRUCTURE FAILURE (note added by hand): Windows Update restarted the machine at 09:34:09 during L slot-x17_stable_s2 (started ~09:33:41; no output written, directory empty). Stack restored (same containers, versions and table checked). This cell is run once more (PREREGISTRATION_runs_v2.md Sec. 6, deviation D-2); no other cell is re-run.
+19:23:15 pre-registration sha256 d8d044ee8f3289f92518db6a6430b44e954b5b0342075813f441307753880ffc
+19:23:15 19/70 cells already done
+19:23:15 PgBouncer default_pool_size = 24
+19:25:47 done L slot-x17_stable_s2 in 152s
+19:25:47 PgBouncer default_pool_size = 5
+19:31:43 done H identical_stable_s2 in 355s
+19:37:41 done H jitter_stable_s2 in 358s
+19:40:12 done H coalesce_stable_s2 in 151s
+19:42:43 done H jitter+coalesce_stable_s2 in 151s
+19:42:43 PgBouncer default_pool_size = 24
+19:45:15 done F identical_stable_s2 in 151s
+19:47:46 done F jitter_stable_s2 in 151s
+19:50:17 done F slot_stable_s2 in 151s
+19:52:49 done F slot-x17_stable_s2 in 151s
+19:55:20 done L identical_stable_s3 in 151s
+19:57:52 done L jitter_stable_s3 in 151s
+20:00:23 done L coalesce_stable_s3 in 151s
+20:02:54 done L jitter+coalesce_stable_s3 in 151s
+20:05:26 done L slot_stable_s3 in 151s
+20:07:57 done L slot-x17_stable_s3 in 151s
+20:07:57 PgBouncer default_pool_size = 5
+20:14:04 done H identical_stable_s3 in 366s
+20:20:18 done H jitter_stable_s3 in 374s
+20:22:49 done H coalesce_stable_s3 in 151s
+20:25:21 done H jitter+coalesce_stable_s3 in 151s
+20:25:21 PgBouncer default_pool_size = 24
+20:27:52 done F identical_stable_s3 in 151s
+20:30:23 done F jitter_stable_s3 in 151s
+20:32:55 done F slot_stable_s3 in 151s
+20:35:26 done F slot-x17_stable_s3 in 151s
+20:37:57 done L identical_stable_s4 in 151s
+20:40:29 done L jitter_stable_s4 in 151s
+20:43:00 done L coalesce_stable_s4 in 151s
+20:45:31 done L jitter+coalesce_stable_s4 in 151s
+20:48:03 done L slot_stable_s4 in 151s
+20:50:34 done L slot-x17_stable_s4 in 151s
+20:50:34 PgBouncer default_pool_size = 5
+20:56:40 done H identical_stable_s4 in 365s
+21:02:42 done H jitter_stable_s4 in 362s
+21:05:13 done H coalesce_stable_s4 in 151s
+21:07:45 done H jitter+coalesce_stable_s4 in 151s
+21:07:45 PgBouncer default_pool_size = 24
+21:10:16 done F identical_stable_s4 in 151s
+21:12:47 done F jitter_stable_s4 in 151s
+21:15:19 done F slot_stable_s4 in 151s
+21:17:50 done F slot-x17_stable_s4 in 151s
+21:20:21 done L identical_stable_s5 in 151s
+21:22:53 done L jitter_stable_s5 in 151s
+21:25:24 done L coalesce_stable_s5 in 151s
+21:27:56 done L jitter+coalesce_stable_s5 in 151s
+21:30:27 done L slot_stable_s5 in 151s
+21:32:58 done L slot-x17_stable_s5 in 151s
+21:32:58 PgBouncer default_pool_size = 5
+21:38:56 done H identical_stable_s5 in 357s
+21:45:00 done H jitter_stable_s5 in 363s
+21:47:31 done H coalesce_stable_s5 in 151s
+21:50:03 done H jitter+coalesce_stable_s5 in 151s
+21:50:03 PgBouncer default_pool_size = 24
+21:52:34 done F identical_stable_s5 in 151s
+21:55:05 done F jitter_stable_s5 in 151s
+21:57:37 done F slot_stable_s5 in 151s
+22:00:08 done F slot-x17_stable_s5 in 151s

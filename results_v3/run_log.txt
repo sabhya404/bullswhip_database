@@ -1,0 +1,8 @@
+﻿started 2026-10-17T03:51:37
+m2_metastability exit=0 secs=167 cmd: python experiments\run_m2_metastability.py --out-dir results_v3\simulation
+m1_skew_sweep exit=0 secs=360 cmd: python experiments\run_m1_skew_sweep.py --out-dir results_v3\simulation
+overload_baselines exit=0 secs=235 cmd: python experiments\run_overload_baselines.py --out-dir results_v3\baselines
+sensitivity exit=0 secs=1019 cmd: python experiments\run_sensitivity_sweeps.py --out-dir results_v3\sensitivity
+m2_matrix exit=0 secs=3522 cmd: python experiments\run_m2_matrix.py --seeds 101 102 103 104 105 --out-dir results_v3\simulation --fig-dir results_v3\figures
+m1_matrix exit=0 secs=580 cmd: python experiments\run_m1_matrix.py --seeds 101 102 103 104 105 --out-dir results_v3\simulation --fig-dir results_v3\figures
+finished 2026-10-17T05:29:41

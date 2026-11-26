@@ -1,0 +1,443 @@
+% paper_revised.tex -- mentor draft, 17 Oct 2026.
+% Replaces paper_unified_m1_m2.tex / paper_unified_anonymized.tex (kept unchanged for reference).
+% Every number is a macro from numbers.tex and every data table is in generated/*.tex; both are written by
+%     python experiments/paper_numbers.py
+% from the result files in results_v3/ (see HANDOFF_PROGRESS.md for the commands that produce them).
+% Items marked [AUTHOR] need a decision or confirmation by the author before any submission.
+\documentclass[10pt,conference]{IEEEtran}
+
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsfonts,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+
+\graphicspath{{figures_v3/}}
+\newtheorem{proposition}{Proposition}
+\newtheorem{remark}{Remark}
+
+\input{numbers}
+
+\begin{document}
+
+\title{Bullwhip-Style Variance Amplification in Cache--Pooler--Database Pipelines:\\ A Measurement and Simulation Study of Cache Expiry and Client Retries}
+
+\author{
+\IEEEauthorblockN{Sabhya Agarwal}
+\IEEEauthorblockA{Department of Artificial Intelligence and Data Science\\
+Email: agarwalsabhya44@gmail.com}
+}
+
+\maketitle
+
+\begin{abstract}
+Requests to a relational database usually pass a cache and a connection pooler first. Each tier acts on local information, and two familiar failure patterns result: synchronised cache expiry produces bursts of duplicate backend reads (stampedes), and client timeouts produce retries that add load exactly when the backend is slow. We study both patterns through the lens of the supply-chain bullwhip effect, mapping cache expiry to Lee et al.'s order batching and client retries to their rationing game. We use a fan-out-adjusted dispersion ratio $\tilde{R}$, the Fano factor of a tier's output divided by the Fano factor expected under independent thinning or compounding. With its null parameters estimated from the data, our decision rule has a false-positive rate of at most \RtvResPeakMax{} on \RtvNullRows{} null pipelines, including autocorrelated and regime-switching inputs, whereas the unadjusted ratio flags every thinned null. Its power is limited at our run length: it detects $\tilde{R} \approx \RtvTruePoiB$ in \RtvPowPoiBPct\% of runs but $\tilde{R} \approx \RtvTruePoiA$ in only \RtvPowPoiAPct\%. On a Redis--PgBouncer--PostgreSQL testbed, in a round of \VTwoRuns{} runs whose analysis was fixed in advance (\VTwoSeeds{} paired seeds, one machine), adding request coalescing at low pool utilisation lowers backend variance by \VTwoCoalIdLRed\% with identical and by \VTwoCoalJitLRed\% with jittered TTLs, as predicted and in line with an earlier exploratory round (\RSFixMinRed\%--\RSFixMaxRed\%). When only the pool is cut from \VTwoPoolL{} to \VTwoPoolH{} connections, every run without coalescing overloads (the pooler queue fills about one TTL after the cache is filled and never drains), whereas every run with coalescing stays stable. Two persistent TTL phase assignments are not distinguishable from each other or from jitter on this stack. In simulation, the effect of deterministic TTL staggering under on-demand refill depends on how phases are assigned: round-robin in popularity order raises backend variance relative to random jitter whenever the refetch latency spans two or more ticks (\FacRRLfTwoPlusAbove{} of \FacLfTwoPlusCells{} settings), whereas assignments that keep popular keys apart lower backend variance in \FacCopAllBelow{} (multiplier 17) and \FacGoldAllBelow{} (golden ratio) of \FacCells{} settings of a factorial sweep and never raise it. In a retry simulator in which timed-out work still occupies the server, unbudgeted retries turn a transient overload into a persistent collapse (no seed recovers), whereas fail-fast, retry budgets and admission control recover. Real-stack retry experiments are not yet available and are not reported.
+\end{abstract}
+
+\begin{IEEEkeywords}
+bullwhip effect, variance amplification, cache stampede, request coalescing, retry storms, metastable failure, connection pooling
+\end{IEEEkeywords}
+
+\section{Introduction}
+A read request in a typical data-intensive service passes an application tier, an in-memory cache such as Redis, a connection pooler such as PgBouncer, and a relational database such as PostgreSQL. Each tier makes local decisions: the cache expires keys after a time-to-live (TTL), the pooler queues statements when its connections are busy, and clients retry when a request times out. Two operational problems follow from these local decisions. When many keys expire together, the requests that find them missing all go to the database at once (a cache stampede). When the database slows down, clients time out and retry, which adds load to the already slow tier (a retry storm), and in the worst case the system stays degraded after the original trigger has gone (a metastable failure~\cite{bronson2021metastable, huang2022metastable}).
+
+Operations research has a well-developed vocabulary for a structurally similar phenomenon: in multi-stage supply chains the variance of orders grows from stage to stage (the bullwhip effect), and Lee et al.~\cite{lee1997information} attribute it to four causes, two of which, \emph{order batching} and the \emph{rationing game}, have direct counterparts in the pipeline above. This paper asks how far that analogy carries in practice: can supply-chain models and metrics measure where variance is amplified in a cache--pooler--database pipeline, and which mitigations remove it?
+
+\textbf{Contributions.} We keep the claims narrow and tied to artifacts:
+\begin{enumerate}
+    \item A mapping of order batching to cache expiry (mechanism M1) and of the rationing game to client retries (mechanism M2), with the points where the analogy breaks (Section~\ref{sec:mapping}). Bullwhip ideas have been applied to cloud resource provisioning before~\cite{lindner2011bullwhip}; to our knowledge they have not been applied jointly to cache expiry and client retries in front of a database.
+    \item A dispersion ratio $\tilde{R}$ that normalises for thinning and fan-out (a thinning-normalised Fano factor), with the false-positive rate of its decision rule measured on independent, autocorrelated and regime-switching null pipelines with an estimated miss ratio, and its power against injected batching (Section~\ref{sec:metrics}). We also report what it cannot see: it is blind to the mean, and it does not flag retry storms under stable overload.
+    \item Two rounds of real-stack measurement of TTL policies and request coalescing (Section~\ref{sec:m1real}). The first is exploratory. The second runs on one machine with \VTwoSeeds{} paired seeds, and its contrasts, predictions and validity rule were fixed in a repository file before the runs. Every stage and every excluded run is reported, including the overloaded runs at a small pool, together with a check of which comparisons share an arrival stream and the pool utilisation of every stage.
+    \item A factorial simulation of the TTL phase assignment under on-demand refill, showing that deterministic staggering can be better or worse than random jitter depending on whether the assignment keeps popular keys apart (Section~\ref{sec:m1sim}).
+    \item A retry simulator in which timed-out work keeps consuming capacity, and a trigger-then-removal experiment showing metastable collapse under unbudgeted retries and recovery under budgets and admission control (Section~\ref{sec:m2}).
+\end{enumerate}
+
+\section{Mapping the Bullwhip Causes}
+\label{sec:mapping}
+
+\begin{table*}[t]
+\centering
+\caption{Mapping of Lee et al.'s bullwhip causes to cache--pooler--database pipelines (scope of this paper: first two rows).}
+\label{tab:mapping}
+\begin{tabular}{@{}lllp{7.2cm}@{}}
+\toprule
+\textbf{Supply-chain cause} & \textbf{Pipeline counterpart} & \textbf{Fit} & \textbf{Where the analogy breaks} \\ \midrule
+Order batching (M1) & Synchronised TTL expiry, cache flushes & Strong & Refills are triggered on demand by the next miss, not on a fixed review cycle; key popularity is highly skewed. \\
+Rationing game (M2) & Client timeouts and retries under saturation & Partial & Clients follow fixed retry rules, not strategic over-ordering; the ``shortage'' is latency, not allocated stock. \\
+Demand signal processing & Autoscaling, predictive prefetching & Moderate & Not studied here. \\
+Price variations & Rate limits, off-peak scheduling & Weak & Not studied here; requests carry no price signal. \\ \bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Order batching and cache expiry (M1)}
+For $N$ retailers who each order once per review cycle of $R$ periods with i.i.d. demand of mean $m$ and variance $\sigma^2$, Lee et al.~\cite{lee1997information} give the variance of total orders per period for correlated, random and balanced (staggered) ordering:
+\begin{align}
+\operatorname{Var}_{\text{correlated}} &= N\sigma^2 + m^2 N^2(R - 1), \label{eq:lee_corr}\\
+\operatorname{Var}_{\text{random}} &= N\sigma^2 + m^2 N(R - 1), \label{eq:lee_rand}\\
+\operatorname{Var}_{\text{balanced}} &= N\sigma^2 + m^2 k(R - k), \quad k = N \bmod R. \label{eq:lee_stag}
+\end{align}
+A cache whose keys are refreshed on a fixed schedule is this process with ``order'' = refill. Our simulator's scheduled-refresh mode generates these three processes directly, so its agreement with (\ref{eq:lee_corr})--(\ref{eq:lee_stag}) (validation suite, checks V4--V5) checks the windowing and variance code, not the cache model. Production caches, however, refill \emph{on demand}: a key is refetched by the first request that finds it expired, so refill times drift with the timing of misses. % [AUTHOR] verify Lee et al.'s theorem numbering before citing theorem numbers.
+
+\subsection{Rationing and client retries (M2)}
+When capacity is short, Lee et al.'s retailers inflate orders to secure their share. Clients do not reason strategically, but retry rules have a similar mechanical effect: when latency crosses the client timeout, the same request is issued again. If each attempt fails independently with probability $p$ and a client allows up to $a$ retries ($a+1$ attempts), the expected number of attempts per request is
+\begin{equation}
+M_{\text{retry}} = \sum_{k=0}^{a} p^k = \frac{1 - p^{a+1}}{1 - p},
+\label{eq:m2_multiplier}
+\end{equation}
+which tends to $a+1$ as $p \to 1$. If $r$ stacked layers each retry up to $a$ times, the worst case is $(a+1)^r$ attempts at the bottom (e.g., $4^3 = 64$ for $a = r = 3$)~\cite{brooker2015timeouts}. Equation~(\ref{eq:m2_multiplier}) assumes independent failures; the case that matters in practice, where retries themselves raise latency and therefore $p$, is exactly the feedback that this independence assumption leaves out, and Section~\ref{sec:m2} studies it in simulation.
+
+\section{Metrics}
+\label{sec:metrics}
+\textbf{Layers.} We count events per tick at four layers. In the M1 simulator they are $L_0$ fresh client requests, $L_1$ cache lookups, $L_2$ backend requests entering the pooler and $L_3$ statements released by the pooler; in the M2 simulator $L_1$ counts all issued attempts and $L_2$ the admitted attempts. On the testbed the load generator counts $L_0$ at dispatch, $L_1$ before each cache read and $L_2$ when it sends a backend query, before any wait in PgBouncer; $L_3$ is the statement start time on the PostgreSQL server clock (\texttt{statement\_timestamp()}). The testbed therefore measures neither arrival at the pooler nor statement completion, and its $L_2$ and $L_3$ come from two different clocks. Counts are aggregated into non-overlapping windows of $\Delta$ ticks. For a pair of adjacent layers with window means $\mu$ and variances $\sigma^2$, the mean gain is $G = \mu_{\text{dn}}/\mu_{\text{up}}$ and the Fano factor is $F = \sigma^2/\mu$.
+
+\textbf{Fan-out-adjusted dispersion ratio.} The raw variance ratio and the ratio of squared coefficients of variation $R = D_{\text{dn}}/D_{\text{up}}$ both report ``amplification'' under plain random thinning: a cache with a 90\% hit rate turns a Poisson stream into a Poisson stream with one tenth of the mean, and $R = 10$ although nothing is amplified. Under a compound null in which each upstream event independently generates $K$ downstream events with mean $G$ and variance $\sigma_K^2$, $\operatorname{Var}[W_{\text{dn}}] = G^2 \operatorname{Var}[W_{\text{up}}] + \mu_{\text{up}}\sigma_K^2$, so the null Fano factor of the output is $G F_{\text{up}} + \sigma_K^2/G$. We define
+\begin{equation}
+\tilde{R} = \frac{F_{\text{dn}}}{G\,F_{\text{up}} + \sigma_K^2/G},
+\label{eq:rtilde}
+\end{equation}
+the output Fano factor relative to its value under independent thinning or compounding. For Bernoulli thinning $\sigma_K^2/G = 1 - G$; for untruncated geometric retries with independent failures $\sigma_K^2/G = G - 1$; we use $|1 - G|$ for both. A tier is classified as \emph{amplifying} (\emph{smoothing}) when the 95\% paired circular block-bootstrap interval of $\tilde{R}$ lies wholly above $1.05$ (below $0.95$); block length is twice the integrated autocorrelation time (Sokal window), with 200 resamples on the testbed and 100 in the simulation matrix. The miss ratio that sets the null is estimated from the same run. We apply the rule at single-tick windows and at the window, among 1, 2, 4, 8 and 16 ticks, where the run's own point estimate peaks. $\tilde{R}$ is a normalisation, not a new statistic: it is the classical index of dispersion compared against its thinning/compounding null. Because it compares dispersions, it is blind to the mean: a tier that multiplies its load, for instance by retrying every request three times, can have $\tilde{R} \le 1$. We therefore report the gain $G$ and absolute variances next to it.
+
+\textbf{False-positive rate and power.} We tested the decision rule as used in this paper on \RtvNullRows{} null pipelines: independent thinning with miss ratio 0.3 or 0.1 and Poisson fan-out with mean 2, applied to Poisson, AR(1)-Cox and two-state Markov-modulated Poisson inputs of 1{,}340 ticks (the length of one testbed run) and 4{,}000 ticks, with \RtvReps{} replications each and the null parameter (miss ratio or fan-out mean) estimated from the data (\texttt{experiments/run\_rt\_validation.py}). In the Cox input the rate is $20(1 + 0.5x_t)$, with $x_t$ an AR(1) process with coefficient 0.9; the modulated input switches between rates 10 and 30 with probability 0.02 per tick. The false-positive rate is at most \RtvResOneMax{} at single-tick windows and at most \RtvResPeakMax{} at the run's own peak (95\% Wilson upper bound \RtvResPeakMaxHi). Re-estimating the null parameter in every bootstrap resample, instead of holding the whole-run estimate fixed, makes no material difference at these sample sizes (\RtvPlugPeakMax{} at the peak with the fixed estimate). Without the 5\% margin the rate rises to at most \RtvOraOneNoEpsMax, and the unadjusted ratio $R$ flags every thinned null (rate \FPRthinR; \texttt{tests/test\_validation\_suite.py}, check V9). To measure power we replaced a fraction $p_2$ of downstream events by pairs at constant mean; under a Poisson input this gives $\tilde{R} = \RtvTruePoiA$, \RtvTruePoiB{} and \RtvTruePoiC{} for $p_2 = 0.05$, $0.1$ and $0.25$. The rule flags \RtvPowPoiAPct\%, \RtvPowPoiBPct\% and \RtvPowPoiCPct\% of these runs at single-tick windows, and \RtvPowPeakPoiAPct\%, \RtvPowPeakPoiBPct\% and \RtvPowPeakPoiCPct\% at the peak. Under the AR(1)-Cox input the same pairing gives a smaller $\tilde{R}$ (median \RtvMedCoxB{} at $p_2 = 0.1$) and lower power (\RtvPowCoxBPct\%), because $\tilde{R}$ measures amplification relative to an input that is already dispersed. The rule rarely raises false alarms, but at the length of our testbed runs it misses most amplification of 10\% or less.
+
+\textbf{A known failure.} The retry null is weaker: retries are capped and their failures are correlated through load. In the stable-overload simulation of Table~\ref{tab:baselines}, immediate retries have a point estimate $\tilde{R} = \BLStImmRt$ (no interval was computed) although their offered variance is \BLStImmVar{} against \BLStFFVar{} for fail-fast. Part of this is the mean-blindness above. Part is the null itself: when every request uses all four attempts, the attempt count is deterministic, and $|1 - G|$ overstates the null variance. A corrected retry null is future work. $\tilde{R}$ alone therefore does \emph{not} detect a retry storm in that regime, and we report absolute variance, backlog and goodput next to it throughout Section~\ref{sec:m2}.
+
+\textbf{Streaming estimate.} For online use we track exponentially weighted means and variances of both layers with the recurrence of Finch~\cite{finch2009incremental} ($O(1)$ state, effective memory $1/\alpha$ ticks) and form $\tilde{R}$ from them. We have not evaluated this estimator as a detector; its detection delay is bounded below by the tick length and $1/\alpha$.
+
+\section{Analytical Notes}
+\label{sec:theory}
+
+\begin{remark}[Duplicate misses]
+\label{rem:dup}
+For key $k$ with Poisson request rate $\lambda_k$ and refetch latency $L_f$, the number of requests that find the key missing during one refetch, $D_k$, is Poisson with $E[D_k] = \operatorname{Var}[D_k] = \Theta_k = \lambda_k L_f$. Without coalescing each of them reaches the backend; with coalescing (single-flight or leases~\cite{nishtala2013scaling}) exactly one does. The expected waste therefore grows linearly in $\Theta_k$, with no threshold or phase transition at $\Theta_k = 1$; this is the standard stampede argument also underlying XFetch~\cite{vattani2015optimal}. Coalescing state is bounded by the number of keys in flight, at most $\min(N, \Lambda L_f)$.
+\end{remark}
+
+\textbf{Staggering under on-demand refill.} Under scheduled refresh, any assignment of initial expiry phases that spreads the keys evenly over the $R$ ticks minimises refill variance~(\ref{eq:lee_stag}). Under on-demand refill an even spread is not enough, because the assignment also decides which keys' duplicate-miss windows overlap. Key $k$'s refill cycle is $C_k = R + L_f + X_k$, with $X_k$ the wait for the next request after expiry ($E[X_k] = 1/\lambda_k$). Hot keys ($\lambda_k$ large) keep nearly constant cycles $\approx R + L_f$, so their relative offsets persist from the initial assignment, while the phases of cold keys diffuse. If phases are assigned round-robin in popularity order ($\phi_k = k \bmod R$ for popularity rank $k$), the hottest keys expire in adjacent ticks; once the refetch latency $L_f$ spans two or more ticks, their miss windows overlap and the most popular keys miss together. An assignment that keeps consecutive ranks apart, such as $\phi_k = 17k \bmod R$ (17 is coprime with every $R$ we use) or the golden-ratio sequence $\phi_k = \lfloor R \cdot \operatorname{frac}(0.618\ldots \cdot k)\rfloor$, is equally balanced but avoids this overlap. This is a heuristic, not a derivation; Section~\ref{sec:m1sim} tests it. An earlier version of this paper stated, as a conjecture, that deterministic staggering is never better than jitter under on-demand refill. That statement rested on the round-robin assignment alone and is withdrawn.
+
+\section{Mechanism M1 in Simulation}
+\label{sec:m1sim}
+The simulator (\texttt{src/m1sim.py}) models clients, an on-demand cache with $N = 1000$ keys, TTL $R = 40$ ticks ($\pm 4$ for jitter), refetch latency 2 ticks, and a pooler releasing at most 40 statements per tick, at 300 requests per tick; each run has 51{,}200 analysed ticks, and we use \SimNseeds{} seeds (Figure~\ref{fig:m1_sim}). The pooler is applied to the backend trace after the cache has been simulated (open loop): its backlog does not delay refetches, so the model has no feedback from the database to the cache. Under Zipf popularity ($s = 1$, stable load):
+\begin{itemize}
+    \item Identical TTLs give the largest backend variance (\SimVarIdent{} per tick; peak $\tilde{R} = \SimPeakRtIdent$; peak pooler backlog \SimBacklogIdent).
+    \item Round-robin staggering in popularity order (``staggered'' in Figure~\ref{fig:m1_sim}) gives \SimStagOverJit$\times$ the backend variance of jitter (\SimVarStag{} vs.\ \SimVarJit), but a lower peak pooler backlog (\SimBacklogStag{} vs.\ \SimBacklogJit). The factorial sweep below shows that this is a property of this assignment, not of staggering.
+    \item \emph{Coalescing at a fixed TTL policy.} Adding coalescing to jitter lowers backend variance by \SimFixJitSOneRed\% (ratio \SimFixJitSOne; \SimFixJitSOneHalf{} at $s = 1.5$), and adding it to identical TTLs lowers it by \SimFixIdentSOneRed\% (ratio \SimFixIdentSOne; \SimFixIdentSOneHalf{} at $s = 1.5$), with common random numbers and \SimNseeds{} seeds (\texttt{experiments/run\_m1\_coalesce\_2x2.py}). Earlier drafts compared identical TTLs with coalescing against jitter without it (\SimCoalRed\% lower, ratio \SimFixMixedSOne), which changes two factors at once; here the two figures happen to be close.
+\end{itemize}
+Under uniform popularity round-robin staggering and jitter are close (ratio \SimStagOverJitUniform).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{m1_curves.png}
+\caption{M1 simulation (\SimNseeds{} seeds). (a) Scheduled refresh: Fano factor of refills against window size for identical, random and staggered phases ($N = 1013$, $R = 40$). The simulator generates these three processes directly, so the match with Eqs.~(\ref{eq:lee_corr})--(\ref{eq:lee_stag}) checks the windowing code only. (b, c) On-demand cache: $\tilde{R}$ of the cache layer against window size under Zipf and uniform popularity; ``staggered'' is round-robin in popularity order.}
+\label{fig:m1_sim}
+\end{figure*}
+
+\textbf{Factorial sweep of the phase assignment.} Table~\ref{tab:factorial} varies the phase assignment together with the factors that could change the sign of the comparison: refetch latency $L_f \in \{1, 2, 4\}$ ticks, TTL $R \in \{20, 40, 80\}$ ticks and Zipf exponent $s \in \{0.8, 1.0, 1.2, 1.5, 2.0\}$. This gives \FacCells{} settings, each run with \FacNseeds{} seeds (\texttt{experiments/run\_m1\_phase\_factorial.py}). The assignments are identical TTLs; per-refill jitter of width $J = 2$, 4 and 8 ticks; the three deterministic staggers of Section~\ref{sec:theory} (each with a fixed TTL $R$ after the initial phase); and one uniformly random phase per key, then a fixed TTL. Common random numbers give every assignment the same request sequence for a given seed. Ratios are per-seed ratios against jitter $J = 4$, and a setting counts as lower (higher) when the 95\% $t$-interval across seeds lies below (above) 1. For the backlog columns the pooler capacity is set so that mean utilisation under jitter is 0.95 (0.5 and 0.75 are in the result file). Three findings:
+\begin{itemize}
+    \item \emph{Round-robin in popularity order} is better than jitter at $L_f = 1$ (lower variance in \FacRRLfOneBelow{} of \FacRRLfOneCells{} settings, ratios \FacRRLfOneMin--\FacRRLfOneMax) and worse at $L_f \ge 2$ (higher in \FacRRLfTwoPlusAbove{} of \FacLfTwoPlusCells, ratios \FacRRLfTwoPlusMin--\FacRRLfTwoPlusMax), as the overlap argument predicts. Even at $L_f = 1$ its 99th-percentile backlog is higher than jitter's (\FacRRLfOnePNNAboveHigh{} of \FacRRLfOneCells{} settings; \FacRRAllPNNAboveHigh{} of \FacCells{} overall). The earlier skew sweep of this assignment alone at $R = 40$, $L_f = 2$ (\SkewRatioMinPct\%--\SkewRatioMaxPct\% above jitter, \SkewCells{} cells; \texttt{results\_v3/simulation/m1\_skew\_sweep.md}) is consistent with this, but it did not use common random numbers and is superseded.
+    \item \emph{Assignments that keep popular keys apart} are better than jitter: $17k \bmod R$ lowers backend variance in \FacCopAllBelow{} and the golden-ratio sequence in \FacGoldAllBelow{} of \FacCells{} settings (ratios \FacCopAllMin--\FacCopAllMax{} and \FacGoldAllMin--\FacGoldAllMax), neither raises it in any setting, and both lower the peak backlog (\FacCopAllPeakBelowHigh{} and \FacGoldAllPeakBelowHigh{} settings) and the 99th-percentile backlog (\FacCopAllPNNBelowHigh{} and \FacGoldAllPNNBelowHigh). At the base setting above ($R = 40$, $L_f = 2$, $s = 1$) their variance ratios are \FacPaperCop{} and \FacPaperGold, against \FacPaperRR{} for round-robin.
+    \item \emph{One random phase per key} is not distinguishable from jitter in variance in any setting (mean ratios \FacRandOnceAllMin--\FacRandOnceAllMax), but lowers the peak backlog in \FacRandOnceAllPeakBelowHigh{} settings. Jitter widths 2 and 8 are close to $J = 4$.
+\end{itemize}
+These results hold for one open-loop cache model. The sweep does not vary the request rate or the number of keys, and it does not include a load-balanced assignment.
+
+\begin{table*}[t]
+\centering
+\caption{Factorial sweep of the TTL phase assignment under on-demand refill (\FacNseeds{} seeds per setting, common random numbers, $N = 1000$, 300 requests per tick). For each refetch latency $L_f$: range of the mean per-seed backend-variance ratio against jitter $J = 4$ over the 15 settings of $R \times s$, and the number of settings whose 95\% interval lies below / above 1. Last two columns: settings, of \FacCells, in which the peak and the 99th-percentile pooler backlog are significantly lower / higher than under jitter, at mean utilisation 0.95.}
+\label{tab:factorial}
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+ & \multicolumn{2}{c}{$L_f = 1$} & \multicolumn{2}{c}{$L_f = 2$} & \multicolumn{2}{c}{$L_f = 4$} & \multicolumn{2}{c}{Backlog, all $L_f$} \\
+Assignment & var.\ ratio & lower/higher & var.\ ratio & lower/higher & var.\ ratio & lower/higher & peak & p99 \\ \midrule
+\input{generated/tab_phase_factorial}
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\section{Mechanism M1 on a Real Stack}
+\label{sec:m1real}
+We ran the testbed twice. The first round (stages A--D, Section~\ref{sec:m1real1}) was exploratory: two or three seeds per cell, two machines, and a validity rule set after the first runs had been seen. The second round (stages L, H and F, Section~\ref{sec:m1real2}) ran on one machine with \VTwoSeeds{} paired seeds per cell, and its contrasts, predictions and validity rule were fixed in a repository file before the runs. Where both rounds address the same question, the second round is the stronger evidence.
+
+\subsection{First round (exploratory)}
+\label{sec:m1real1}
+\textbf{Setup.} A Python load generator issues Poisson requests with Zipf key popularity against Redis, PgBouncer (transaction pooling) and PostgreSQL. Each cache miss runs one statement that reads one of 400 keys and sleeps for the configured database time (0.10~s or 0.15~s), so the database work is synthetic. Requests that find a key missing either each query the database or, with coalescing, wait on an in-process single-flight call. Runs last 150~s with 16~s warm-up and 0.1~s ticks. The runs were made on two machines: stages B and D (and two Stage~A cells) in a 1-CPU Ubuntu sandbox with natively installed services (Redis~7.0.15, PgBouncer~1.22.0, PostgreSQL~16, 400-row table), stages A and C on a Windows~11 laptop (Ryzen~9~6900HS) with Docker Desktop (1,000-row table; for the runs added on 17~Oct~2026: PostgreSQL~16.15, PgBouncer~1.26.0, Redis~7.4.11).
+
+\textbf{Validity and utilisation.} A run is valid only if the 99th-percentile dispatch lag of the load generator is below one tick and at most 1\% of backend requests failed to reach PostgreSQL; \RSexcluded{} of \RStotal{} runs, all in Stage~A, fail this rule, leaving \RSvalid{} runs. The rule was set after the first runs had been seen, so Table~\ref{tab:excluded} reports the excluded runs as outcomes. In two of them the load generator fell behind by minutes (lag up to \RSexclMaxLagS~s); one of these lost 314 backend requests when the database containers were stopped externally. Because all four are in the most heavily utilised stage, excluding them may bias Stage~A towards well-behaved runs. Mean pool utilisation by Little's law ($\rho = \lambda G S/\text{pool}$) is \RSrhoB{} in Stage~B, \RSrhoC{} in C, \RSrhoD{} in D and \RSrhoA{} in Stage~A: the stages run at 400 requests/s are \emph{not} saturated on average (queueing appears only during bursts), whereas the 150 requests/s stage is the most heavily utilised.
+
+\begin{table}[t]
+\centering
+\caption{Real-stack runs excluded by the validity rule, reported as outcomes (Stage~A, 150 requests/s): 99th-percentile dispatch lag, backend requests that never reached PostgreSQL, backend requests per second and cache lookups in the analysed window. Valid Stage~A runs have about 20{,}000 lookups.}
+\label{tab:excluded}
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Stage & Policy & Seed & Lag p99 & Lost & Backend/s & Lookups \\ \midrule
+\input{generated/tab_excluded}
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\textbf{Pairing.} The first-round load generator drew arrivals and jitter TTLs from one shared random generator, so a seed did not always fix the arrival stream. We checked this from the raw per-tick counts (\texttt{testbed/check\_pairing.py}). In stages B and D every run had the same arrival schedule as the jitter run with the same seed (\PairBDPaired{} of \PairBDN{} comparisons; per-tick correlation of $L_0$ at least \PairBDMinCorr). In stages A and C no run had the jitter run's stream (correlation at most \PairACJitMaxAbsCorr{} under stable and random arrivals), whereas runs with identical TTLs, with and without coalescing, shared one stream in \PairACCoalPaired{} of \PairACCoalN{} cases; the exception is Stage~A seed~1, whose coalescing run was made on the other machine. Ratios against jitter in stages A and C are therefore unpaired. We report the effect of coalescing as identical TTLs with coalescing against identical TTLs without it, which is paired everywhere except that one seed.
+
+\begin{table*}[t]
+\centering
+\caption{First round: real-stack M1 results, all stages, valid runs only. Variance ratio: per-seed backend variance relative to jitter with the same seed, mean (range over seeds); $^{\dagger}$ marks rows in which at least one pair comes from different sessions more than 6~h apart. In stages A and C these ratios are unpaired (see Pairing). $\tilde{R}$ lift: per seed, $\tilde{R}$ divided by jitter's $\tilde{R}$ at the window where that seed's jitter run peaks, mean (range over seeds); with two or three seeds this is not a confidence interval. $^{\ast}$The first-round ``staggered'' policy staggered only the warm-up expiry and is identical TTL with flushes in the analysed window (see Results). ``slot'' is a persistent per-key phase, round-robin in popularity order.}
+\label{tab:m1_realstack}
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llrrrccr@{}}
+\toprule
+\textbf{Stage} & \textbf{Policy} & \textbf{Seeds} & \textbf{Gain $G$} & \textbf{Var/tick} & \textbf{Var ratio vs.\ jitter} & \textbf{$\tilde{R}$ lift} & \textbf{Max burst} \\ \midrule
+\input{generated/tab_m1_realstack}
+\end{tabular}}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{realstack_curves.png}
+\caption{First round: $\tilde{R}$ of the cache layer against window size per policy, valid runs only, for stages B, D and A, each panel with its own legend; the panel titles give the stage's mean pool utilisation $\rho$.}
+\label{fig:m1_realstack}
+\end{figure*}
+
+\textbf{Results (Table~\ref{tab:m1_realstack}, Figure~\ref{fig:m1_realstack}).}
+\begin{itemize}
+    \item \emph{Coalescing at a fixed TTL policy.} Adding coalescing to identical TTLs lowers backend variance by \RSFixBRed\% in Stage~B (ratio \RSFixB, range \RSFixBLo--\RSFixBHi{} over \RSFixBN{} seeds) and by \RSFixCrndRed\% and \RSFixCperRed\% in Stage~C under random and periodic arrivals (\RSFixCrndN{} seeds each). Adding it to the slot policy lowers it by \RSFixDRed\% in Stage~D (\RSFixDN{} seeds). In Stage~A it lowers it by only \RSFixARed\% (range \RSFixALo--\RSFixAHi{} over \RSFixAN{} seeds, one of them unpaired). The comparison against jitter used in earlier drafts changes the TTL policy as well; it gives similar reductions in stages B--D and \RSCoalARed\% in Stage~A. Stage~A differs from the others not only in utilisation ($\rho \approx \RSrhoA$ against $\approx \RSrhoB$) but also in request rate, skew, cache gain $G$, pool size and machine, so these runs do not show that utilisation causes the smaller effect. The second round changes only the pool size (Section~\ref{sec:m1real2}); without coalescing the stack then overloaded, so it does not measure the effect at high utilisation either.
+    \item \emph{Refresh-ahead} behaves like coalescing in Stage~B (variance ratio against jitter \RSRefreshB, paired).
+    \item \emph{Staggering.} The first-round ``staggered'' policy did not stagger: with a 4~s TTL it gave the keys four expiry offsets of 1--4~s, all inside the discarded 16~s warm-up, after which every refill used the plain TTL, and Stage~D's flush every 40~s re-synchronises all keys anyway. In the analysed window it is identical TTL with flushes, and Stage~D has no identical-TTL control. Its variance ratio against jitter (\RSStagD) therefore says nothing about staggering, and the staggering result of earlier drafts is withdrawn. The persistent per-key phase (``slot'': 40 phases over the 4~s TTL, round-robin in popularity order; each refill expires at the next occurrence of the key's phase at least half a TTL later) is within \RSSlotDLo--\RSSlotDHi{} of jitter in Stage~D (2 paired seeds). The revised testbed adds the $17k \bmod R$ variant of this policy and an identical-TTL control.
+    \item \emph{Identical vs.\ jitter} differ less than in simulation (Stage~B ratio \RSIdentB, paired).
+\end{itemize}
+Simulation and testbed agree in direction for coalescing and identical TTLs but not in magnitude; the simulator was not calibrated to the testbed.
+
+\subsection{Second round (specified in advance)}
+\label{sec:m1real2}
+\textbf{Design.} Before the runs we fixed the design, the contrasts, the decision rule, the predictions and a validity rule in a repository file (\texttt{testbed/PREREGISTRATION\_runs\_v2.md}), together with the SHA-256 of the load generator, the run order and the analysis script (\texttt{testbed/aggregate\_v2.py}, which produces every number below). The file was not in a public registry when the runs started; its dated deviations are listed below.
+\begin{itemize}
+    \item \emph{Machine and generator.} All \VTwoRuns{} runs were made on the laptop described above, with every container image pinned by digest and \VTwoWorkers{} load-generator workers. Each seed's arrival schedule (times and keys) is generated before dispatch and checked by hash, so all runs of one seed see the same requests. TTL jitter is drawn per request from a separate generator, and expiry is set and checked on the client clock.
+    \item \emph{Stages.} Stage~L runs 400 requests/s with Zipf 1.5 over 400 keys, a 0.1~s statement, a \VTwoTTL~s TTL (jitter $\pm 0.4$~s) and a PgBouncer pool of \VTwoPoolL{} connections. Stage~H changes only the pool, to \VTwoPoolH{}. Stage~F adds a cache flush every 40~s to Stage~L. Each run lasts \VTwoDuration~s, of which the first 16~s are discarded.
+    \item \emph{Policies.} Identical TTLs and jitter, each with and without coalescing (stages L and H), and two persistent per-key phases (``slot'', 40 phases of 0.1~s; stages L and F): rank round-robin ($k \bmod 40$, ``slot RR'') and $17k \bmod 40$ (``slot $\times$17''). All three stages also run identical TTLs and jitter. Each of the \VTwoCells{} cells has \VTwoSeeds{} seeds.
+    \item \emph{Contrasts.} A contrast is the mean of the per-seed log ratios of two policies run on the same schedule, with a 95\% $t$-interval over seeds. It is ``lower'' or ``higher'' if the interval excludes 1. Six contrasts form the primary family (P-1 to P-6 in Table~\ref{tab:v2_contrasts}).
+    \item \emph{Validity.} A run is valid if four conditions hold: its 99th-percentile dispatch lag is below one tick; at most 1\% of its backend requests are missing at PostgreSQL; the PgBouncer pool read back before and after the run equals the configured pool; and its schedule hash equals that of the other runs of its seed.
+\end{itemize}
+
+\textbf{Deviations.} We record three deviations from the plan.
+\begin{itemize}
+    \item \emph{D-1.} The runs started before the file was made public; its hash was logged at the start.
+    \item \emph{D-2.} An operating-system update restarted the machine during one run (slot $\times$17 in Stage~L, seed~\VTwoXSlotLRestartSeed) before that run had written any data. The run was made once more, so that seed's runs straddle a restart of the machine and the containers.
+    \item \emph{D-3.} After seeing the results we added descriptive quantities that the plan did not list: the onset of the pooler queue, the per-seed ranges and the utilisation per policy. None of them is a test.
+\end{itemize}
+
+\textbf{Validity.} \VTwoValid{} of \VTwoRuns{} runs are valid. The \VTwoInvalid{} invalid runs are exactly the Stage~H runs without coalescing, and all of them fail on dispatch lag alone (Table~\ref{tab:v2_excluded}). The other checks pass in every run: every seed has one schedule (\VTwoSchedOK{} of \VTwoSeeds{} seeds), and the applied pool equals the configured one in \VTwoPoolOK{} of \VTwoRuns{} runs. The client--server clock offset is between \VTwoClockOffMin{} and \VTwoClockOffMax~ms, and no valid run has more than \VTwoLostMax{} backend request missing at PostgreSQL. In the valid runs, the 99th-percentile dispatch lag is at most \VTwoValidLagMaxMs~ms, and the Fano factor of delivered arrivals is \VTwoFanoMin--\VTwoFanoMax.
+
+\begin{table*}[t]
+\centering
+\caption{Second round: backend variance ratios, valid runs. Per seed, the ratio of two policies run on the same arrival schedule. Ratio: mean of the per-seed log ratios with a 95\% $t$-interval over seeds; per seed: range over seeds; decision: ``lower'' or ``higher'' if the interval excludes 1. Holm: adjusted $p$ over the primary contrasts that could be estimated. Prediction: as written before the runs. ``No valid pair'': every run of at least one of the two policies is invalid.}
+\label{tab:v2_contrasts}
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lllrcclcc@{}}
+\toprule
+ & \textbf{Stage} & \textbf{Contrast} & \textbf{Seeds} & \textbf{Ratio [95\% CI]} & \textbf{Per seed} & \textbf{Decision} & \textbf{Holm $p$} & \textbf{Prediction} \\ \midrule
+\input{generated/tab_v2_contrasts}
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\caption{Second round, per policy, valid runs. Valid: valid runs out of all runs of the cell. $\rho = \lambda G S/\text{pool}$ is the mean pool utilisation by Little's law. Var/tick and Max burst: backend dispatches per 0.1~s tick. $\tilde{R}$: seed-averaged at one tick and at its largest window (window in ticks in parentheses). Decision: the decision rule at each run's own peak, counted over runs. Waiting: PgBouncer clients waiting in the analysed window, mean of the per-run 99th percentiles and maximum.}
+\label{tab:v2_policies}
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llcrrrrclc@{}}
+\toprule
+\textbf{Stage} & \textbf{Policy} & \textbf{Valid} & \textbf{$G$} & \textbf{$\rho$} & \textbf{Var/tick} & \textbf{Max burst} & \textbf{$\tilde{R}$: 1 tick / largest} & \textbf{Decision} & \textbf{Waiting p99 / max} \\ \midrule
+\input{generated/tab_v2_policies}
+\end{tabular}}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\caption{Second round: runs excluded by the validity rule, reported as outcomes (range over seeds). Requests scheduled over the whole run; cache lookups and backend requests per second in the analysed window; cache gain $G$; 99th-percentile dispatch lag; most PgBouncer clients waiting; the time the run actually took (planned: \VTwoDuration~s). Per-run values are in \texttt{results\_v3/realstack\_v2/}.}
+\label{tab:v2_excluded}
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llccccccccl@{}}
+\toprule
+\textbf{Stage} & \textbf{Policy} & \textbf{Invalid} & \textbf{Scheduled} & \textbf{Lookups} & \textbf{Backend/s} & \textbf{$G$} & \textbf{Lag p99} & \textbf{Waiting} & \textbf{Length} & \textbf{Reason} \\ \midrule
+\input{generated/tab_v2_excluded}
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{realstack_v2_curves.png}
+\caption{Second round: seed-averaged $\tilde{R}$ of the cache layer against window size, valid runs only (\VTwoSeeds{} seeds per curve). Stage~H shows only the coalescing policies, because all of its runs without coalescing are invalid.}
+\label{fig:v2}
+\end{figure*}
+
+\textbf{Results (Tables~\ref{tab:v2_contrasts}--\ref{tab:v2_excluded}, Figure~\ref{fig:v2}).}
+\begin{itemize}
+    \item \emph{Coalescing at low utilisation (P-1, P-3).}
+    \begin{itemize}
+        \item \emph{Variance.} With jittered TTLs, coalescing lowers backend variance to \VTwoCoalJitL{} of its value without coalescing (95\% CI \VTwoCoalJitLLo--\VTwoCoalJitLHi; per seed \VTwoCoalJitLSeedMin--\VTwoCoalJitLSeedMax). With identical TTLs it lowers it to \VTwoCoalIdL{} (\VTwoCoalIdLLo--\VTwoCoalIdLHi; per seed \VTwoCoalIdLSeedMin--\VTwoCoalIdLSeedMax). These are reductions of \VTwoCoalJitLRed\% and \VTwoCoalIdLRed\%.
+        \item \emph{Against the plan.} Both contrasts are ``lower'', as predicted, and remain so after Holm adjustment (adjusted $p$ \VTwoCoalJitLHolm{} and \VTwoCoalIdLHolm).
+        \item \emph{Bursts.} The largest one-tick burst falls to \VTwoCoalJitLBurst{} and \VTwoCoalIdLBurst{} of its value.
+        \item \emph{Decision rule.} It finds amplification in all \VTwoNoCoalAmp{} of the \VTwoNoCoalRuns{} valid runs without coalescing, where $\tilde{R}$ at one tick is \VTwoNoCoalRtOneMin--\VTwoNoCoalRtOneMax{} averaged over seeds. It is indeterminate in all \VTwoCoalIndet{} of the \VTwoCoalRuns{} runs with coalescing, whose seed-averaged $\tilde{R}$ is \VTwoCoalRtMin--\VTwoCoalRtMax{} at every window. Given the rule's limited power, ``indeterminate'' does not show that no amplification remains.
+        \item \emph{First round.} The first round agrees (Stage~B ratio \RSFixB).
+    \end{itemize}
+    \item \emph{High utilisation (P-2, P-4).}
+    \begin{itemize}
+        \item \emph{Not estimable.} With the pool cut to \VTwoPoolH{} connections, none of the \VTwoHInvN{} runs without coalescing is valid. P-2, P-4 and the planned test of whether the coalescing effect changes with utilisation therefore cannot be estimated.
+        \item \emph{The overloaded runs as outcomes} (Table~\ref{tab:v2_excluded}):
+        \begin{itemize}
+            \item backend throughput stayed at \VTwoHInvBackendPerS{} requests/s, the capacity of \VTwoPoolH{} connections running a 0.1~s statement (\VTwoHCapacity/s), with \VTwoHInvMeanTick{} dispatches per tick and a per-tick variance of only \VTwoHInvVarMin--\VTwoHInvVarMax;
+            \item PgBouncer had \VTwoHInvWaitMax{} clients waiting, every load-generator worker not holding a connection;
+            \item the 99th-percentile dispatch lag reached \VTwoHInvLagMinS--\VTwoHInvLagMaxS~s, so only \VTwoHInvLookupsMin--\VTwoHInvLookupsMax{} lookups fell in the analysed window, against \VTwoHCoalLookupsMin--\VTwoHCoalLookupsMax{} with coalescing;
+            \item the cache gain rose to \VTwoHInvGMin--\VTwoHInvGMax.
+        \end{itemize}
+        \item \emph{Average load.} On average the pool would not have been saturated: at the gain these policies have at pool \VTwoPoolL{} ($G = \VTwoGLNoCoal$), its utilisation would be $\rho \approx \VTwoRhoHFromL$ (descriptive, D-3).
+        \item \emph{Onset} (descriptive, D-3). In every Stage~H run without coalescing, and in \VTwoHCoalOnsetTenN{} of the \VTwoHCoalN{} with it, the pooler queue reached 10 waiting clients \VTwoHOnsetTenMin--\VTwoHOnsetTenMax~s after dispatch began. That is about one TTL (\VTwoTTL~s) after the warm-up had filled every key.
+            \begin{itemize}
+                \item \emph{With coalescing} the queue peaked at \VTwoHCoalPeakWait{} and drained, with at most \VTwoHCoalWaitWinMax{} waiting in the analysed window.
+                \item \emph{Without it} the queue passed 50 at \VTwoHInvOnsetFiftyMin--\VTwoHInvOnsetFiftyMax~s and stayed at \VTwoHInvWaitMedian{} (median after 20~s) until the end.
+            \end{itemize}
+        \item \emph{A reading we have not tested.} While a refill waits in the queue, its key stays missing, so without coalescing every lookup of that key adds another backend request, and the queue grows faster than it drains.
+        \item \emph{With coalescing,} Stage~H runs at $\rho \approx \VTwoRhoHCoal$ and all its runs are valid.
+        \item \emph{Ratios including invalid runs.} The variance ratios that include the invalid runs (\VTwoCoalJitHIncl{} for P-2 and \VTwoCoalIdHIncl{} for P-4) compare a saturated pool, whose dispatch rate is nearly constant, with a working one. They do not measure smoothing, and we do not interpret them.
+    \end{itemize}
+    \item \emph{Phase assignment (P-5, P-6).}
+    \begin{itemize}
+        \item \emph{Ratios.} Slot $\times$17 against slot RR is \VTwoXSlotL{} (\VTwoXSlotLLo--\VTwoXSlotLHi) at pool \VTwoPoolL{} and \VTwoXSlotF{} (\VTwoXSlotFLo--\VTwoXSlotFHi) with flushes; both are not distinguishable.
+        \item \emph{Against the prediction.} The prediction for P-5 was ``$\le 1$, possibly not distinguishable'', taken from the simulation at a refetch latency of one tick. Only its second part holds: the point estimate is above 1, and the interval is wide.
+        \item \emph{The restart seed.} The seed whose two runs straddle the restart (D-2) has the lowest ratio (\VTwoXSlotLRestart; the other seeds give \VTwoXSlotLOthersMin--\VTwoXSlotLOthersMax).
+        \item \emph{Against jitter.} Neither slot policy is distinguishable from jitter in either stage.
+        \item \emph{Curve shape.} The seed-averaged $\tilde{R}$ of slot $\times$17 peaks at a shorter window than that of slot RR in both stages (Table~\ref{tab:v2_policies}, Figure~\ref{fig:v2}). This difference was not a planned contrast.
+    \end{itemize}
+    \item \emph{Identical vs.\ jitter} (secondary contrasts). Identical TTLs have \VTwoIdJitL{} (\VTwoIdJitLLo--\VTwoIdJitLHi) times the backend variance of jitter at pool \VTwoPoolL{} and \VTwoIdJitF{} (\VTwoIdJitFLo--\VTwoIdJitFHi) times with flushes. The largest burst is not distinguishable (\VTwoIdJitLBurst{} and \VTwoIdJitFBurst). The first round agrees in direction (Stage~B: \RSIdentB).
+\end{itemize}
+
+\textbf{Agreement between the rounds.}
+\begin{itemize}
+    \item \emph{Low utilisation.} The second round confirms the first round's main real-stack result, a large reduction of backend variance from coalescing at a fixed TTL, with paired seeds and a test fixed in advance.
+    \item \emph{High utilisation.} It does not test the smaller effect seen in first-round Stage~A. Changing only the pool size made the stack without coalescing overload, so the effect at high utilisation could not be measured.
+    \item \emph{Staggering.} The persistent phase assignments show no difference from jitter or from each other on this stack.
+\end{itemize}
+
+\section{Mechanism M2: Retries in Simulation}
+\label{sec:m2}
+\textbf{Model.} The retry simulator (\texttt{src/m2sim.py}) has fresh Poisson arrivals, a FIFO server queue of unbounded length served at $C$ requests per tick, and a client timeout of $\tau$ ticks. An attempt that is still queued at its deadline times out \emph{once}: the client gives up and may retry, but the attempt stays in the queue and is still served later, consuming capacity without benefit (wasted work). This is the ingredient that makes metastability possible~\cite{bronson2021metastable, huang2022metastable}; an earlier version of our simulator removed timed-out attempts for free and could not show it. Policies: \texttt{fail\_fast} (no retry), \texttt{immediate} (retry at the next tick), \texttt{fixed} (4 ticks), exponential backoff with full jitter~\cite{brooker2015timeouts}, \texttt{retry\_budget} (retries issued so far $\le 10\%$ of fresh requests so far; a cumulative quota, not a token bucket), \texttt{load\_shedding} (drop retries when the queue exceeds 120), simplified controllers \emph{inspired by} CoDel, DAGOR and Breakwater (sojourn head-drop, probabilistic admission, credit AIMD on queue length; rejected requests are dropped without retry; these are not the published systems), and \textsc{BullwhipGuard}, which lowers the retry quota from 25\% towards 2\% when a 30-tick windowed $\tilde{R}$ between $L_0$ and $L_1$ exceeds 1.05. Up to 3 retries, $\tau = 4$ ticks.
+
+\textbf{Steady regimes.} Table~\ref{tab:m2_matrix} lists offered gain and success rate for stable load at $\lambda = 60, 100, 150$ with $C = 100$ (\MtwoNseeds{} seeds, 12{,}288 ticks). At $\lambda = 60$ every policy succeeds (\MtwoSuccNormFF\%). At the critical load $\lambda = C = 100$ the unbounded queue drifts upward: fail-fast keeps \MtwoSuccThrFF\% success, while every retry policy, the budget included, falls to \MtwoSuccThrImm\%, because each timed-out attempt both wastes capacity and adds a retry. Under permanent overload every policy collapses, fail-fast included (\MtwoSuccOverFF\%): the queue grows without bound, so almost every request waits longer than its timeout. Retries change how much is offered (gain \MtwoGOverImm{} for immediate retries, i.e.\ every request uses all four attempts, and \MtwoGOverBud{} under the budget) but not the outcome. Permanent overload is therefore not a useful regime for comparing retry policies in this model, and the variance figures of earlier drafts for this regime are withdrawn.
+
+\begin{table}[t]
+\centering
+\caption{M2 simulation, stable load, $C = 100$, \MtwoNseeds{} seeds: offered gain $G = \bar{L}_1/\bar{L}_0$ and success rate (\%).}
+\label{tab:m2_matrix}
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+ & \multicolumn{2}{c}{$\lambda = 60$} & \multicolumn{2}{c}{$\lambda = 100$} & \multicolumn{2}{c}{$\lambda = 150$} \\
+Policy & $G$ & succ. & $G$ & succ. & $G$ & succ. \\ \midrule
+\input{generated/tab_m2_matrix}
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\textbf{Trigger and removal.} To test for metastability we start healthy ($\lambda = 80 < C = 100$), raise the load to $\lambda = 150$ for $D \in \{50, 200\}$ ticks, and return to $\lambda = 80$ for the remaining ticks (3{,}000 in total, 5 seeds; \texttt{experiments/run\_m2\_metastability.py}). Table~\ref{tab:meta} reports goodput (successful completions per fresh arrival) during the trigger and in the 500 ticks after it, whether the run has recovered by the end, and how long recovery took. Without the trigger every policy stays healthy. After the trigger:
+\begin{itemize}
+    \item Immediate, fixed and jittered retries never recover (0 of 5 seeds for both durations): the backlog built during the trigger makes every attempt time out, every timeout produces a retry, and offered load stays above capacity although fresh load is back at 80. Backoff with jitter does not prevent this; it only spreads the retries.
+    \item Fail-fast and load shedding recover (\MetaLongFFRec{} seeds after $D = 200$), as does the static retry budget, but more slowly than fail-fast; a likely reason is that the cumulative quota accumulated during the healthy phase is available for retries during recovery.
+    \item \textsc{BullwhipGuard} also recovers, faster than the static budget and slower than fail-fast.
+    \item The admission controllers keep goodput at about two thirds of fresh demand even during the trigger and recover almost immediately, because they reject excess work at the door instead of queueing it.
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\caption{Trigger-then-removal (base $\lambda = 80$, trigger $\lambda = 150$ for $D$ ticks, $C = 100$, 5 seeds). Goodput during the trigger and in the 500 ticks after it; recovered seeds; median ticks until the first 50-tick window with goodput $\ge 0.95$.}
+\label{tab:meta}
+\setlength{\tabcolsep}{2pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+ & \multicolumn{4}{c}{$D = 50$} & \multicolumn{4}{c}{$D = 200$} \\
+Policy & during & after & rec. & ticks & during & after & rec. & ticks \\ \midrule
+\input{generated/tab_metastability}
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\textbf{Overload baselines.} Table~\ref{tab:baselines} compares all ten policies under stable and periodic overload ($\lambda = 150$, $C = 100$, 2{,}000 ticks, seeds 101--105; offered variance is mean $\pm$ population standard deviation across seeds in the generated report). In both regimes the admission controllers keep the backlog small and complete almost all of the capacity, while every FIFO policy, \textsc{BullwhipGuard} included, collapses (success \BLStFFSucc\%). \textsc{BullwhipGuard}'s offered variance is lower than that of unbudgeted retries under periodic overload (\BLPeGuardVar{} vs.\ \BLPeImmVar{} for immediate retries) but higher under stable overload (\BLStGuardVar{} vs.\ \BLStImmVar), and higher than fail-fast and the static budget in both regimes. We therefore do not claim it as a better overload controller; its observed benefit is that, as a dispersion-driven retry budget, it recovers faster than the static budget after a transient trigger (Table~\ref{tab:meta}).
+
+\begin{table*}[t]
+\centering
+\caption{Overload baselines ($\lambda = 150$, $C = 100$, 2{,}000 ticks, 5 seeds): offered variance $\operatorname{Var}[L_1]$, throughput $\bar{L}_3$ (successful completions per tick), mean backlog, success rate (\%). CoDel-, DAGOR- and Breakwater-inspired controllers are simplified re-implementations.}
+\label{tab:baselines}
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+ & \multicolumn{4}{c}{Stable overload} & \multicolumn{4}{c}{Periodic overload} \\
+Policy & $\operatorname{Var}[L_1]$ & $\bar{L}_3$ & backlog & succ. & $\operatorname{Var}[L_1]$ & $\bar{L}_3$ & backlog & succ. \\ \midrule
+\input{generated/tab_baselines}
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\textbf{Retry delay.} Adding a fixed extra delay $L$ before each retry lowers the offered variance of immediate retries in periodic overload (from \LeadImmZero{} at $L = 0$ to \LeadImmEight{} at $L = 8$ ticks). This parameter is extra backoff, not an information delay between tiers, so it does not test Chen et al.'s lead-time result~\cite{chen2000quantifying}; we make no lead-time claim.
+
+\textbf{Real-stack retries: not yet available.} The repository contains a retry testbed (\texttt{testbed/tb\_m2.py}), but the 15 recorded runs contain no completed database work (zero completed statements in every run) and cannot support any result; the real-stack retry table of earlier drafts could not be regenerated from raw data and is withdrawn. The testbed design also needs revision before new runs: with the sleep workload a heavy statement (120~ms) always exceeds the 80~ms statement timeout, so failures do not depend on load, and \texttt{statement\_timeout} does not count time spent waiting in PgBouncer. A valid experiment needs load-dependent latency, an end-to-end client deadline, and the same statement on retry. We also withdraw the write-path results of earlier drafts, which came from a unit-test configuration of a simulator in which row locks last a single tick.
+
+\section{Related Work}
+\label{sec:related}
+\textbf{Bullwhip effect.} Forrester~\cite{forrester1961industrial} and Sterman~\cite{sterman1989modeling} describe variance amplification in supply chains; Lee et al.~\cite{lee1997information} identify its four causes and Chen et al.~\cite{chen2000quantifying} quantify the role of lead time and forecasting. Lindner et al.~\cite{lindner2011bullwhip} apply the bullwhip lens to cloud resource provisioning. We apply it to cache expiry and client retries in front of a database.
+
+\textbf{Cache stampedes.} XFetch~\cite{vattani2015optimal} gives a probabilistic early-refresh rule and analyses the cost of stampedes; leases in Memcache~\cite{nishtala2013scaling} and single-flight coalescing remove duplicate misses. Remark~\ref{rem:dup} restates the standard stampede expectation; our contribution on this side is the real-stack measurement and the factorial study of phase assignment.
+
+\textbf{Retries and metastability.} Brooker~\cite{brooker2015timeouts} describes timeouts, capped exponential backoff with jitter, and retry amplification across layers; the SRE book~\cite{beyer2016site} describes client-side adaptive throttling. Bronson et al.~\cite{bronson2021metastable} and Huang et al.~\cite{huang2022metastable} characterise metastable failures, and Alvaro et al.~\cite{alvaro2025formal} analyse them formally with retry models. Mehan and Saluja~\cite{mehan2026retry} systematically analyse retry policies and their role in cascading failures; Lavi et al.~\cite{lavi2026difftry} use retries to prioritise microservice requests. Both are recent and closest to our M2 part; we differ in using second-order (dispersion) measures and in pairing retries with cache-side batching.
+
+\textbf{Overload and load control.} SEDA~\cite{welsh2001seda}, CoDel~\cite{nichols2012controlling}, DAGOR~\cite{zhou2018overload}, Breakwater~\cite{cho2020breakwater} and Protego~\cite{cho2023protego} control admission in servers and microservices; Bouncer~\cite{xu2023bouncer} applies admission control with response-time objectives to online data systems. Database load control has a long history in transaction processing: Heiss and Wagner~\cite{heiss1991adaptive} adapt the concurrency limit, and M\"onkeberg and Weikum~\cite{moenkeberg1992performance} avoid data-contention thrashing with a conflict-ratio controller. Our simplified controllers are inspired by these systems but are not faithful implementations.
+
+\section{Limitations and Threats to Validity}
+\label{sec:limitations}
+\begin{enumerate}
+    \item \textbf{Workload.} The testbed database work is a sleep on a 400-row table, not real query processing; buffer-pool, I/O and lock effects are absent.
+    \item \textbf{Replication and pairing.}
+    \begin{itemize}
+        \item \emph{First round.} Stage~B has 3 seeds, D has 2, C has \RSseedsC, and Stage~A has \RSseedsAmin--\RSseedsAmax{} valid seeds per policy, so between-seed confidence intervals are unavailable. In stages A and C the ratios against jitter are unpaired (Section~\ref{sec:m1real1}). The validity rule was set after the first runs, and all excluded runs are in Stage~A.
+        \item \emph{Second round.} It has \VTwoSeeds{} paired seeds per cell, but none of its high-utilisation runs without coalescing is valid, so neither round gives a usable estimate of the coalescing effect at high utilisation.
+    \end{itemize}
+    \item \textbf{Two machines, two clocks.} The first round ran on two different machines and deployment modes (Section~\ref{sec:m1real1}). Its expiry times were computed from the server's statement time and compared with the client clock, and the offset between the two clocks was not recorded. The second round ran on one machine, set expiry on the client clock and recorded the offset.
+    \item \textbf{Plan of the second round.}
+    \begin{itemize}
+        \item The plan was in a repository file, not a public registry, when the runs started; its hash was logged at the start.
+        \item One run was repeated after an operating-system restart.
+        \item Descriptive quantities were added after the results had been seen (Section~\ref{sec:m1real2}).
+    \end{itemize}
+    \item \textbf{Load generator.}
+    \begin{itemize}
+        \item \emph{Dispatch clustering.} One Python process dispatches the open-loop schedule from a thread pool. On the 1-CPU sandbox it shared the core with Redis, PgBouncer and PostgreSQL, and its own dispatch clustering enters $\tilde{R}$. In the valid first-round runs with stable Poisson arrivals, the per-tick Fano factor of the dispatched requests is \RSFanoLzeroMin--\RSFanoLzeroMax{} (1 for an ideal Poisson stream), so this clustering is small at the tick scale.
+        \item \emph{Closed worker pool.} The worker pool (\VTwoWorkers{} threads in the second round) closes the loop: once every worker waits on PgBouncer, dispatch falls behind. The overloaded runs therefore measure the generator's backlog as well as the stack's.
+        \item \emph{Synchronised start.} Their trigger is the synchronised expiry of the warm-up fill. Whether a run without that synchronised start would also overload was not tested.
+    \end{itemize}
+    \item \textbf{Simulators.} Both simulators are tick-based. M1 is open loop: the refetch latency is constant and the pooler backlog does not feed back into the cache, so M1 cannot show amplification across tiers; it is not calibrated to the testbed, and its scheduled-refresh mode is not an independent validation. M2 has unit service time, an unbounded FIFO queue, and single-tick row locks, so it says nothing about lock contention; its simplified controllers are not the published systems.
+    \item \textbf{Metric.} $\tilde{R}$ assumes independent thinning or compounding under the null, is blind to the mean, has limited power for amplification of 10\% or less at our run lengths, and does not detect retry storms under stable overload (Section~\ref{sec:metrics}).
+    \item \textbf{Theory.} The overlap explanation for the phase-assignment results is a heuristic; we have no proof for it.
+    \item \textbf{M2 on hardware.} No valid real-stack retry results exist yet (Section~\ref{sec:m2}).
+\end{enumerate}
+
+\section{Conclusion}
+Supply-chain thinking gives a useful vocabulary for where variance enters a cache--pooler--database pipeline, and a thinning-normalised dispersion ratio separates real clustering from the effect of a cache simply removing traffic. On a real stack, adding request coalescing to a fixed TTL policy removes about three quarters of the backend variance at low pool utilisation, both in an exploratory round and in a second round whose analysis was fixed in advance. When the pool is cut to \VTwoPoolH{} connections, the stack without coalescing does not recover from the first synchronised expiry, whereas with coalescing it does; the size of the coalescing effect at high utilisation therefore remains unmeasured. In simulation, deterministic staggering, the textbook remedy for batching, helps under on-demand refill only if the phase assignment keeps popular keys apart; round-robin in popularity order is worse than random jitter once the refetch takes two ticks or more. On the retry side, our simulation shows that once timed-out work keeps occupying the server, unbudgeted retries turn a transient overload into a persistent collapse, while retry budgets and admission control recover. The next steps are a utilisation sweep that does not start from a synchronised cache fill, a closed-loop cache model and a real query workload, an analysis of the phase-assignment effect, and a load-dependent real-stack retry experiment.
+
+\section*{Artifact}
+Code, raw testbed counts and all result files are in the project repository. \texttt{python run\_tests.py} runs the test suites; the commands that regenerate every table and figure of this draft are listed in \texttt{HANDOFF\_PROGRESS.md}, and \texttt{python experiments/paper\_numbers.py} rebuilds every number and table in the text from \texttt{results\_v3/}. % [AUTHOR] add a public archive (e.g., GitHub + Zenodo DOI) and a license.
+
+\section*{Acknowledgments}
+\noindent\textbf{Use of AI tools.} An AI assistant (Claude, Anthropic) was used for parts of the code, simulation infrastructure, data analysis and manuscript drafting, including this revision. [AUTHOR: state which tasks, and confirm that you checked the derivations, results and references yourself.]
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

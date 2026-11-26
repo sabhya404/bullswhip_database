@@ -1,0 +1,117 @@
+﻿==============================================================================
+ EXECUTING PARAMETER SENSITIVITY SWEEPS
+ Seeds: [42, 101, 202, 303, 404] | T: 1500 ticks
+==============================================================================
+
+--> 1. Timeout Sensitivity Sweep (tau in [2, 4, 8, 16])...
+  tau= 2 | fail_fast            | Var(L1):     1972.5 | Backlog: 41909.8
+  tau= 2 | immediate            | Var(L1):    27655.7 | Backlog: 411359.1
+  tau= 2 | exponential_jitter   | Var(L1):    24465.5 | Backlog: 410156.7
+  tau= 2 | retry_budget         | Var(L1):     2387.3 | Backlog: 54355.3
+  tau= 2 | breakwater           | Var(L1):     2387.1 | Backlog:   65.1
+  tau= 2 | bullwhip_guard       | Var(L1):     3361.5 | Backlog: 52020.9
+  tau= 4 | fail_fast            | Var(L1):     1972.5 | Backlog: 41909.8
+  tau= 4 | immediate            | Var(L1):    24478.0 | Backlog: 408022.3
+  tau= 4 | exponential_jitter   | Var(L1):    20380.0 | Backlog: 406821.0
+  tau= 4 | retry_budget         | Var(L1):     2387.3 | Backlog: 54355.3
+  tau= 4 | breakwater           | Var(L1):     1972.5 | Backlog:   64.2
+  tau= 4 | bullwhip_guard       | Var(L1):     3569.6 | Backlog: 53293.1
+  tau= 8 | fail_fast            | Var(L1):     1972.5 | Backlog: 41909.8
+  tau= 8 | immediate            | Var(L1):    15481.2 | Backlog: 401838.1
+  tau= 8 | exponential_jitter   | Var(L1):    11149.7 | Backlog: 400639.6
+  tau= 8 | retry_budget         | Var(L1):     2387.3 | Backlog: 54355.3
+  tau= 8 | breakwater           | Var(L1):     1972.5 | Backlog:   64.2
+  tau= 8 | bullwhip_guard       | Var(L1):     3436.9 | Backlog: 52079.9
+  tau=16 | fail_fast            | Var(L1):     1972.5 | Backlog: 41909.8
+  tau=16 | immediate            | Var(L1):     1607.5 | Backlog: 389777.8
+  tau=16 | exponential_jitter   | Var(L1):      823.6 | Backlog: 388581.1
+  tau=16 | retry_budget         | Var(L1):     2387.3 | Backlog: 54355.3
+  tau=16 | breakwater           | Var(L1):     1972.5 | Backlog:   64.2
+  tau=16 | bullwhip_guard       | Var(L1):     3141.3 | Backlog: 49717.8
+
+--> 2. Server Capacity Sweep (C in [50, 75, 100, 150])...
+  C= 50 | fail_fast            | Var(L1):     1972.5 | Backlog: 83184.8
+  C= 50 | immediate            | Var(L1):    24478.0 | Backlog: 451298.3
+  C= 50 | exponential_jitter   | Var(L1):    20379.4 | Backlog: 450096.9
+  C= 50 | retry_budget         | Var(L1):     2387.3 | Backlog: 95630.3
+  C= 50 | breakwater           | Var(L1):     1972.5 | Backlog:   49.9
+  C= 50 | bullwhip_guard       | Var(L1):     3386.6 | Backlog: 93633.4
+  C= 75 | fail_fast            | Var(L1):     1972.5 | Backlog: 62547.3
+  C= 75 | immediate            | Var(L1):    24478.0 | Backlog: 429916.8
+  C= 75 | exponential_jitter   | Var(L1):    20387.3 | Backlog: 428715.5
+  C= 75 | retry_budget         | Var(L1):     2387.3 | Backlog: 74992.8
+  C= 75 | breakwater           | Var(L1):     1972.5 | Backlog:   72.2
+  C= 75 | bullwhip_guard       | Var(L1):     3487.0 | Backlog: 73714.2
+  C=100 | fail_fast            | Var(L1):     1972.5 | Backlog: 41909.8
+  C=100 | immediate            | Var(L1):    24478.0 | Backlog: 408022.3
+  C=100 | exponential_jitter   | Var(L1):    20380.0 | Backlog: 406821.0
+  C=100 | retry_budget         | Var(L1):     2387.3 | Backlog: 54355.3
+  C=100 | breakwater           | Var(L1):     1972.5 | Backlog:   64.2
+  C=100 | bullwhip_guard       | Var(L1):     3569.6 | Backlog: 53293.1
+  C=150 | fail_fast            | Var(L1):     1972.5 | Backlog:  932.3
+  C=150 | immediate            | Var(L1):    24478.0 | Backlog: 360468.9
+  C=150 | exponential_jitter   | Var(L1):    20372.0 | Backlog: 359267.4
+  C=150 | retry_budget         | Var(L1):     2387.3 | Backlog: 13085.7
+  C=150 | breakwater           | Var(L1):     1972.5 | Backlog:   48.7
+  C=150 | bullwhip_guard       | Var(L1):     3492.8 | Backlog: 12119.6
+
+--> 3. Network Flight Lead Time Sweep (L in [0, 1, 2, 4, 8])...
+  L= 0 | fail_fast            | Var(L1):     1972.5 | Backlog: 41909.8
+  L= 0 | immediate            | Var(L1):    24478.0 | Backlog: 408022.3
+  L= 0 | exponential_jitter   | Var(L1):    20380.0 | Backlog: 406821.0
+  L= 0 | retry_budget         | Var(L1):     2387.3 | Backlog: 54355.3
+  L= 0 | breakwater           | Var(L1):     1972.5 | Backlog:   64.2
+  L= 0 | bullwhip_guard       | Var(L1):     3569.6 | Backlog: 53293.1
+  L= 1 | fail_fast            | Var(L1):     1972.5 | Backlog: 41909.8
+  L= 1 | immediate            | Var(L1):    22417.9 | Backlog: 407120.8
+  L= 1 | exponential_jitter   | Var(L1):    18117.0 | Backlog: 405920.1
+  L= 1 | retry_budget         | Var(L1):     2387.3 | Backlog: 54355.3
+  L= 1 | breakwater           | Var(L1):     1972.5 | Backlog:   64.2
+  L= 1 | bullwhip_guard       | Var(L1):     3494.2 | Backlog: 53114.3
+  L= 2 | fail_fast            | Var(L1):     1972.5 | Backlog: 41909.8
+  L= 2 | immediate            | Var(L1):    20212.6 | Backlog: 406219.7
+  L= 2 | exponential_jitter   | Var(L1):    15764.0 | Backlog: 405019.5
+  L= 2 | retry_budget         | Var(L1):     2387.3 | Backlog: 54355.3
+  L= 2 | breakwater           | Var(L1):     1972.5 | Backlog:   64.2
+  L= 2 | bullwhip_guard       | Var(L1):     3332.0 | Backlog: 51377.2
+  L= 4 | fail_fast            | Var(L1):     1972.5 | Backlog: 41909.8
+  L= 4 | immediate            | Var(L1):    15481.2 | Backlog: 404418.7
+  L= 4 | exponential_jitter   | Var(L1):    11148.5 | Backlog: 403219.9
+  L= 4 | retry_budget         | Var(L1):     2387.3 | Backlog: 54355.3
+  L= 4 | breakwater           | Var(L1):     1972.5 | Backlog:   64.2
+  L= 4 | bullwhip_guard       | Var(L1):     3392.2 | Backlog: 51571.9
+  L= 8 | fail_fast            | Var(L1):     1972.5 | Backlog: 41909.8
+  L= 8 | immediate            | Var(L1):     6754.8 | Backlog: 400821.8
+  L= 8 | exponential_jitter   | Var(L1):     3920.1 | Backlog: 399625.3
+  L= 8 | retry_budget         | Var(L1):     2387.3 | Backlog: 54355.3
+  L= 8 | breakwater           | Var(L1):     1972.5 | Backlog:   64.2
+  L= 8 | bullwhip_guard       | Var(L1):     3226.0 | Backlog: 51666.8
+
+--> 4. Max Retries Limit Sweep (K in [1, 2, 3, 5])...
+  K= 1 | fail_fast            | Var(L1):     1972.5 | Backlog: 41909.8
+  K= 1 | immediate            | Var(L1):     7296.1 | Backlog: 164698.9
+  K= 1 | exponential_jitter   | Var(L1):     7222.3 | Backlog: 164623.7
+  K= 1 | retry_budget         | Var(L1):     2387.3 | Backlog: 54355.3
+  K= 1 | breakwater           | Var(L1):     1972.5 | Backlog:   64.2
+  K= 1 | bullwhip_guard       | Var(L1):     4398.9 | Backlog: 60174.0
+  K= 2 | fail_fast            | Var(L1):     1972.5 | Backlog: 41909.8
+  K= 2 | immediate            | Var(L1):    15182.8 | Backlog: 286736.3
+  K= 2 | exponential_jitter   | Var(L1):    14442.7 | Backlog: 286360.6
+  K= 2 | retry_budget         | Var(L1):     2387.3 | Backlog: 54355.3
+  K= 2 | breakwater           | Var(L1):     1972.5 | Backlog:   64.2
+  K= 2 | bullwhip_guard       | Var(L1):     3749.2 | Backlog: 54375.5
+  K= 3 | fail_fast            | Var(L1):     1972.5 | Backlog: 41909.8
+  K= 3 | immediate            | Var(L1):    24478.0 | Backlog: 408022.3
+  K= 3 | exponential_jitter   | Var(L1):    20380.0 | Backlog: 406821.0
+  K= 3 | retry_budget         | Var(L1):     2387.3 | Backlog: 54355.3
+  K= 3 | breakwater           | Var(L1):     1972.5 | Backlog:   64.2
+  K= 3 | bullwhip_guard       | Var(L1):     3569.6 | Backlog: 53293.1
+  K= 5 | fail_fast            | Var(L1):     1972.5 | Backlog: 41909.8
+  K= 5 | immediate            | Var(L1):    41830.5 | Backlog: 648343.1
+  K= 5 | exponential_jitter   | Var(L1):    12233.8 | Backlog: 642128.5
+  K= 5 | retry_budget         | Var(L1):     2387.3 | Backlog: 54355.3
+  K= 5 | breakwater           | Var(L1):     1972.5 | Backlog:   64.2
+  K= 5 | bullwhip_guard       | Var(L1):     3369.0 | Backlog: 52116.9
+
+[OK] Saved raw sensitivity results: results_v3\sensitivity\sensitivity_results.json
+[OK] Saved formatted sensitivity markdown report: results_v3\sensitivity\sensitivity_results.md

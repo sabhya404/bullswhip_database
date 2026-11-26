@@ -1,0 +1,9 @@
+﻿{
+  "recorded": "2026-10-17",
+  "host": "Windows 11 laptop (AMD Ryzen 9 6900HS), Docker Desktop 29.8.2",
+  "postgresql": "PostgreSQL 16.15 on x86_64-pc-linux-musl (postgres:16-alpine 721873c34ceb)",
+  "pgbouncer": "PgBouncer 1.26.0 (edoburu/pgbouncer@sha256:9c78945868a6a142c7fc40ccd843bbe5a606df163c7ffce4de70e0d628d696a2)",
+  "redis": "7.4.11 (redis:7-alpine 858f009f9709)",
+  "items_rows": 1000,
+  "note": "Versions of the stack used for the cells run on 17 Oct 2026 (Stage C seeds 2-3, plus one Stage A seed-4 run that is excluded because the stack was stopped during it; Stage A seed 5 was not run). Earlier Stage A/C cells (11 Oct) used the same Docker setup but versions were not recorded; Stage B/D cells (10 Oct) ran in a 1-CPU sandbox with Redis 7.0.15, PgBouncer 1.22.0, PostgreSQL 16 (recorded in the old CONTEXT_HANDOFF.md section 7) and a 400-row table."
+}

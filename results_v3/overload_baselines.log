@@ -1,0 +1,31 @@
+﻿==============================================================================
+ EVALUATING OVERLOAD CONTROL BASELINES (Breakwater, DAGOR, CoDel, BullwhipGuard)
+ Seeds: [101, 102, 103, 104, 105] | T: 2000 ticks | Load: 150 req/s | Cap: 100 req/s
+==============================================================================
+
+>>> Workload: STABLE OVERLOAD
+  fail_fast            | Var(L1):      153.1 +/-    3.3 | Offered:  150.0 | Success:   0.3% | Backlog: 54881.4 | R~:  1.00
+  immediate            | Var(L1):      601.4 +/-   23.8 | Offered:  600.2 | Success:   0.3% | Backlog: 542078.4 | R~:  0.14
+  fixed                | Var(L1):      614.3 +/-   21.6 | Offered:  600.1 | Success:   0.3% | Backlog: 539377.9 | R~:  0.14
+  exponential_jitter   | Var(L1):      610.2 +/-   15.9 | Offered:  600.1 | Success:   0.3% | Backlog: 540877.9 | R~:  0.14
+  retry_budget         | Var(L1):      185.4 +/-    4.0 | Offered:  165.1 | Success:   0.3% | Backlog: 71374.1 | R~:  0.92
+  load_shedding        | Var(L1):      153.1 +/-    3.3 | Offered:  150.0 | Success:   0.3% | Backlog: 54881.4 | R~:  1.00
+  codel                | Var(L1):      153.1 +/-    3.3 | Offered:  150.0 | Success:  66.7% | Backlog:  200.1 | R~:  1.00
+  dagor                | Var(L1):      153.1 +/-    3.3 | Offered:  150.0 | Success:  65.8% | Backlog:   90.2 | R~:  1.00
+  breakwater           | Var(L1):      153.1 +/-    3.3 | Offered:  150.0 | Success:  66.7% | Backlog:  101.8 | R~:  1.00
+  bullwhip_guard       | Var(L1):      865.2 +/-   18.0 | Offered:  154.9 | Success:   0.3% | Backlog: 61111.2 | R~:  5.15
+
+>>> Workload: PERIODIC OVERLOAD
+  fail_fast            | Var(L1):     1960.4 +/-   38.2 | Offered:  149.2 | Success:   0.3% | Backlog: 55636.6 | R~:  1.00
+  immediate            | Var(L1):    24362.1 +/-  479.4 | Offered:  597.7 | Success:   0.3% | Backlog: 545476.7 | R~:  0.73
+  fixed                | Var(L1):    17730.4 +/-  378.0 | Offered:  598.7 | Success:   0.3% | Backlog: 542781.3 | R~:  0.53
+  exponential_jitter   | Var(L1):    20263.7 +/-  389.1 | Offered:  598.1 | Success:   0.3% | Backlog: 544278.4 | R~:  0.61
+  retry_budget         | Var(L1):     2372.2 +/-   46.1 | Offered:  164.1 | Success:   0.3% | Backlog: 72204.8 | R~:  0.99
+  load_shedding        | Var(L1):     1960.4 +/-   38.2 | Offered:  149.2 | Success:   0.3% | Backlog: 55636.6 | R~:  1.00
+  codel                | Var(L1):     1960.4 +/-   38.2 | Offered:  149.2 | Success:  66.4% | Backlog:  183.2 | R~:  1.00
+  dagor                | Var(L1):     1964.2 +/-   38.4 | Offered:  149.2 | Success:  61.2% | Backlog:   61.2 | R~:  1.00
+  breakwater           | Var(L1):     1960.4 +/-   38.2 | Offered:  149.2 | Success:  66.1% | Backlog:   63.6 | R~:  1.00
+  bullwhip_guard       | Var(L1):     3402.0 +/-   84.4 | Offered:  161.3 | Success:   0.3% | Backlog: 70114.2 | R~:  1.48
+
+[OK] Saved raw baseline results: results_v3\baselines\overload_baselines.json
+[OK] Saved formatted baseline markdown report: results_v3\baselines\overload_baselines.md

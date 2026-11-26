@@ -1,0 +1,13 @@
+﻿v1_identities          done in   1.3s
+v2_lee_thm1            done in   0.9s
+v3_chen                done in   1.6s
+v4_lee_thm3            done in   0.9s
+v5_refill              done in   0.8s
+v6_fanout              done in   3.8s
+v7_queue               done in  30.5s
+v7e_ordering_closure   done in   0.3s
+v8_coverage            done in  12.2s
+v9_false_positive      done in  60.9s
+v10_lift               done in   1.5s
+v11_retries            done in   2.0s
+{'PASS': 141, 'FAIL': 0, 'INFO': 25}

@@ -1,0 +1,64 @@
+﻿v1_identities          done in   0.4s
+v2_lee_thm1            done in   0.3s
+v3_chen                done in   0.4s
+v4_lee_thm3            done in   0.3s
+v5_refill              done in   0.3s
+v6_fanout              done in   1.4s
+v7_queue               done in   9.1s
+v7e_ordering_closure   done in   0.1s
+v8_coverage            done in   3.0s
+v9_false_positive      done in  15.9s
+v10_lift               done in   0.4s
+v11_retries            done in   0.5s
+{'PASS': 141, 'FAIL': 0, 'INFO': 25}
+{'PASS': 40, 'FAIL': 0, 'INFO': 0}
+Running M2 self-checks...
+PASS: test_zero_timeout_flow_conservation
+PASS: test_fail_fast_zero_retries_under_overload
+PASS: test_closed_form_retry_multiplier
+PASS: test_immediate_retry_amplification
+PASS: test_retry_budget_enforcement
+PASS: test_unbudgeted_retries_reduce_goodput_under_transient_overload
+PASS: test_retry_bookkeeping_invariants
+PASS: test_wasted_work_under_overload
+PASS: test_metastable_failure_after_trigger_removal
+PASS: test_load_shedding_caps_overload_backlog
+PASS: test_lead_time_delay_scaling
+PASS: test_bullwhip_guard_adaptive_damping
+PASS: test_transactional_write_lock_contention
+PASS: test_streaming_dispersion_estimator
+PASS: test_breakwater_credit_admission
+PASS: test_dagor_adaptive_shedding
+PASS: test_codel_sojourn_head_drop
+
+ALL M2 SELF-CHECKS PASSED!
+ALL PHASE 1 FIX REGRESSION TESTS (11 CHECKS) PASSED!
+PASS: test_guard_window_uses_equal_time_spans
+PASS: test_per_request_rng_is_schedule_independent
+PASS: test_single_flight_followers_get_their_leaders_result
+PASS: test_aggregate_m2_rejects_runs_without_db_work
+PASS: test_aggregate_m1_lag_validity_rule
+
+ALL TESTBED OFFLINE CHECKS (5) PASSED!
+======================================================================
+ BULLWHIP DATABASE RESEARCH - UNIFIED TEST SUITE
+======================================================================
+
+>>> Running: Mathematical Validation Suite (141 checks)
+COMPLETED: Mathematical Validation Suite (141 checks)
+
+>>> Running: M1 Simulator Self-Check Suite (40 checks)
+COMPLETED: M1 Simulator Self-Check Suite (40 checks)
+
+>>> Running: M2 Retry Simulator Self-Check Suite (17 checks)
+COMPLETED: M2 Retry Simulator Self-Check Suite (17 checks)
+
+>>> Running: Phase 1 Regression Suite (11 checks)
+COMPLETED: Phase 1 Regression Suite (11 checks)
+
+>>> Running: Testbed Offline Checks (5 checks)
+COMPLETED: Testbed Offline Checks (5 checks)
+
+======================================================================
+ ALL TEST SUITES FINISHED SUCCESSFULLY!
+======================================================================

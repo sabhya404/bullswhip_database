@@ -1,0 +1,62 @@
+19:04:57 0/40 cells already done
+19:07:29 done B identical_stable_s1 in 153s
+19:10:02 done B jitter_stable_s1 in 153s
+19:12:34 done B coalesce_stable_s1 in 152s
+19:15:07 done B refresh-ahead_stable_s1 in 153s
+19:17:39 done B identical_stable_s2 in 152s
+19:20:12 done B jitter_stable_s2 in 152s
+19:22:44 done B coalesce_stable_s2 in 152s
+19:25:17 done B refresh-ahead_stable_s2 in 152s
+19:27:49 done B identical_stable_s3 in 152s
+19:30:22 done B jitter_stable_s3 in 152s
+19:32:54 done B coalesce_stable_s3 in 152s
+19:35:26 done B refresh-ahead_stable_s3 in 152s
+19:58:43 12/40 cells already done
+19:58:43 services down: running setup_local.sh
+20:01:24 done D jitter_stable_s1 in 153s
+20:03:56 done D staggered_stable_s1 in 152s
+20:06:29 done D slot_stable_s1 in 152s
+20:09:01 done D coalesce_stable_s1 in 152s
+20:11:33 done D slot+coalesce_stable_s1 in 152s
+20:14:05 done D jitter_stable_s2 in 152s
+20:16:38 done D staggered_stable_s2 in 152s
+20:19:10 done D slot_stable_s2 in 152s
+20:21:42 done D coalesce_stable_s2 in 152s
+20:24:14 done D slot+coalesce_stable_s2 in 152s
+20:26:46 done A identical_stable_s1 in 152s
+20:29:17 done A jitter_stable_s1 in 152s
+20:31:49 done A coalesce_stable_s1 in 152s
+20:34:20 done A refresh-ahead_stable_s1 in 152s
+18:14:51 24/40 cells already done
+18:17:22 done A identical_stable_s1 in 151s
+18:19:54 done A jitter_stable_s1 in 151s
+18:22:25 done A identical_stable_s2 in 151s
+18:24:57 done A jitter_stable_s2 in 151s
+18:27:28 done A coalesce_stable_s2 in 151s
+18:30:08 done A refresh-ahead_stable_s2 in 159s
+18:32:40 done A identical_stable_s3 in 151s
+18:35:11 done A jitter_stable_s3 in 151s
+18:37:42 done A coalesce_stable_s3 in 151s
+18:43:27 done A refresh-ahead_stable_s3 in 344s
+18:45:59 done C jitter_random_s1 in 151s
+18:48:30 done C identical_random_s1 in 151s
+18:51:02 done C coalesce_random_s1 in 151s
+18:53:33 done C jitter_periodic_s1 in 151s
+18:56:05 done C identical_periodic_s1 in 151s
+18:58:36 done C coalesce_periodic_s1 in 151s
+04:22:18 40/60 cells already done
+04:28:07 done A identical_stable_s4 in 348s
+04:52:13 40/52 cells already done
+05:29:51 40/52 cells already done
+05:32:22 done C jitter_random_s2 in 151s
+05:34:54 done C jitter_random_s3 in 151s
+05:37:25 done C identical_random_s2 in 151s
+05:39:57 done C identical_random_s3 in 151s
+05:42:28 done C coalesce_random_s2 in 151s
+05:44:59 done C coalesce_random_s3 in 151s
+05:47:31 done C jitter_periodic_s2 in 151s
+05:50:02 done C jitter_periodic_s3 in 151s
+05:52:34 done C identical_periodic_s2 in 151s
+05:55:05 done C identical_periodic_s3 in 151s
+05:57:36 done C coalesce_periodic_s2 in 151s
+06:00:08 done C coalesce_periodic_s3 in 151s

@@ -1,0 +1,80 @@
+{
+  "policy": {
+    "regime": "slot",
+    "ttl_s": 4.0,
+    "jitter_s": 0.4,
+    "slots": 40,
+    "slot_mult": 1,
+    "coalesce": false,
+    "xfetch": false,
+    "xfetch_delta_s": 0.15,
+    "refresh_ahead_s": 0.0
+  },
+  "load": {
+    "kind": "stable",
+    "lam": 400.0,
+    "depth": 0.5,
+    "rho": 0.9,
+    "period_s": 24.0,
+    "tick_s": 0.1,
+    "n_keys": 400,
+    "zipf_s": 1.5,
+    "duration_s": 150.0,
+    "db_sleep_s": 0.1,
+    "warm_s": 16.0,
+    "flush_every_s": 40.0,
+    "workers": 160,
+    "pool": 24
+  },
+  "t_start": 1792251768.8678503,
+  "flush_times": [
+    1792251808.8807278,
+    1792251848.882919,
+    1792251888.884782
+  ],
+  "lag_ms": {
+    "mean": -0.16515615282341634,
+    "p99": 0.6922006607055671,
+    "max": 29.742002487182617
+  },
+  "n_requests": 60136,
+  "schedule_sha256": "d37e436b290af5220c4e7453403f28928f315017bb9dff3ad2657530ecb869ab",
+  "schedule_version": 2,
+  "code_sha256": "54780231937dd9aafffcb957b5aea5dac8e1b9b95635b2e4aae7e031ba7b1629",
+  "stack_before": {
+    "redis_version": "7.4.11",
+    "clock_offset_ms": 0.103,
+    "clock_rtt_ms": 0.413,
+    "postgres_version": "16.15",
+    "pgbouncer_default_pool_size": 24,
+    "pgbouncer_pool_mode": "transaction",
+    "pgbouncer_version": "PgBouncer 1.26.0"
+  },
+  "stack_after": {
+    "redis_version": "7.4.11",
+    "clock_offset_ms": -0.034,
+    "clock_rtt_ms": 0.313,
+    "postgres_version": "16.15",
+    "pgbouncer_default_pool_size": 24,
+    "pgbouncer_pool_mode": "transaction",
+    "pgbouncer_version": "PgBouncer 1.26.0"
+  },
+  "pooler": {
+    "n_samples": 1226,
+    "cl_waiting_mean": 0.022838499184339316,
+    "cl_waiting_p99": 0.0,
+    "cl_waiting_max": 19,
+    "sv_active_max": 24,
+    "sv_total_max": 24,
+    "maxwait_s_max": 0.047941
+  },
+  "layer_definitions": {
+    "L0": "scheduled arrival (client)",
+    "L1": "before Redis GET (client)",
+    "L2": "backend query dispatch (client)",
+    "L3": "statement_timestamp() (server, start)",
+    "L4": "backend query returned (client)"
+  },
+  "stage": "F",
+  "seed": 4
+}
