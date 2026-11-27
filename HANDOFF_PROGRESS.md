@@ -251,3 +251,27 @@ Re-ran all 6 simulator scripts affected by Option B fixes (`run_m1_coalesce_2x2.
   python experiments/paper_numbers.py
   py -3.14 experiments/check_paper.py
   ```
+
+---
+
+## 12. Real IMDb and TPC-C Validation Campaigns (27 Nov 2026)
+- **Motivation & Disk Safety:** Requested by user to verify results on authentic real-world schemas before finalizing paper results/conclusions. Because `C:` had `4.9 GB` free (and `D:` had `153.6 GB` free), official IMDb `.tsv.gz` files (`~1.28 GB`) were downloaded to `D:\bullswhip_datasets\` (`/mnt/d/bullswhip_datasets/`), leaving zero download footprint on `C:`.
+- **Schemas & Data Loaded (`tb` DB in PostgreSQL 18.6, via `testbed/init_benchmarks.sql` & `testbed/load_benchmarks.py`):**
+  - `imdb.*` (`1,113 MB` in PG): authentic IMDb `title_basics` (`367,955` rated movie/series titles with `>= 25` votes), `title_ratings` (`367,955`), `title_principals` (`5,708,132`), and `name_basics` (`1,491,555`). Uncontended medians: single-title lookup `1.17 ms`; 5-table cast co-appearance join `18.48 ms` (`5.43–55.55 ms` range).
+  - `tpcc.*` (`387 MB` in PG): Clause 4.3 `W = 4` warehouses (`40` districts, `120,000` customers, `400,000` stock rows, `100,000` items, `120,000` orders, `1,200,000` order lines). Uncontended medians: M1 `order_line`–`stock`–`item` join `17.66 ms`; M2 read/write OLTP txns `8.73 ms` (`2.22–23.04 ms`).
+- **Runner & Aggregation:** `testbed/tb_benchmarks.py`, `testbed/run_benchmarks_matrix.py`, `testbed/aggregate_benchmarks.py` -> raw runs in `testbed/runs_bench/`, summary in `results_v3/realstack_bench/bench_results.{json,md}`.
+- **M1 Results (`pool = 24`, `lam = 400 req/s`, `400` hot keys, Zipf `1.5`, 5 paired seeds):**
+  - **IMDb:** `coalesce/identical` `0.593 [0.496, 0.690]` (`40.7%` reduction); `jitter+coalesce/jitter` `0.662 [0.623, 0.702]` (`33.8%`, `4/5` valid seeds; `s104` `jitter+coalesce` hit `241.6 ms` lag spike); `slot/jitter` `0.950`, `slot-x17/jitter` `0.901` (not distinguishable).
+  - **TPC-C:** `coalesce/identical` `0.635 [0.552, 0.717]` (`36.5%` reduction); `jitter+coalesce/jitter` `0.778 [0.719, 0.837]` (`22.2%`, `5/5` valid); `slot/jitter` `0.908`, `slot-x17/jitter` `1.025`.
+- **M2 Results (`periodic`, `depth = 0.5`, `period = 24 s`, `5` seeds, zero unexpected errors):**
+  - **IMDb (`pool = 2`, `lam = 200`, `55 ms` deadline):** `fail_fast` `99.6%` (`22` wasted, `5/5` valid), `load_shedding` `99.5%` (`28` wasted, `5/5`), `bullwhip_guard` `98.5%` (`108` wasted, `5/5`), `retry_budget` `94.3%` (`488` wasted, `5/5`); unbudgeted collapse (`immediate` `53.0%`, `fixed` `55.0%`, `exp_jitter` `48.6%`, `8,629–9,850` wasted).
+  - **TPC-C (`pool = 4`, `lam = 180`, `W = 4`, Clause 2.4–2.8 read/write txns with `FOR UPDATE` row locks, `45 ms` deadline/statement/lock timeout):** `fail_fast` `95.9%` (`235` wasted, `5/5` valid), `load_shedding` `85.5%` (`772` wasted, `5/5`), `retry_budget` `82.0%` (`1,373` wasted, `4/5`), unbudgeted collapse (`immediate` `25.7%`, `fixed` `49.0%`, `exp_jitter` `48.9%`), and **`bullwhip_guard` fails (`32.6%`, `0/5` valid, `4,684` wasted)** because hot write-row lock queues stall DB progress internally before arrival dispersion rises (demonstrating why concurrency/lock admission control is essential alongside retry controls). Recorded deadlocks stay `0` because `lock_timeout = 45 ms` aborts waiters before PostgreSQL's `1 s` deadlock detector triggers.
+- **Paper & Verification:** Updated `experiments/paper_numbers.py` (`1,299` macros, `tab_bench_m1.tex`, `tab_bench_m2.tex`), `docs/paper/paper_revised.tex`, and `docs/paper/paper_revised_overleaf.zip` (`20` entries). Re-ran `py -3.14 experiments/check_paper.py` + `python run_tests.py` after final edits.
+- **Reproduce commands (inside Ubuntu WSL2, from repo root):**
+  ```powershell
+  wsl -d Ubuntu -- python3 testbed/load_benchmarks.py --imdb-dir /mnt/d/bullswhip_datasets --min-votes 25 --warehouses 4
+  wsl -d Ubuntu -- python3 testbed/run_benchmarks_matrix.py --part all --seeds 101 102 103 104 105 --imdb-m2-lam 200 --imdb-m2-timeout 55 --tpcc-m2-lam 180 --tpcc-m2-pool 4 --tpcc-m2-timeout 45
+  python testbed/aggregate_benchmarks.py
+  python experiments/paper_numbers.py
+  py -3.14 experiments/check_paper.py
+  ```

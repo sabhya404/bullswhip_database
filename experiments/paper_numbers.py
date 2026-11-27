@@ -337,6 +337,35 @@ for pol, tag in (("fail_fast", "FF"), ("immediate", "Imm"), ("fixed", "Fix"), ("
     put(f"RqMTwo{tag}Lag", r["max_lag_p99"], ".1f", src_rq)
     put(f"RqMTwo{tag}Valid", r["n_valid_open_loop"], "d", src_rq)
 
+# ------------------------------------------------------------------ IMDb and TPC-C benchmarks (testbed/tb_benchmarks.py)
+bench = load(R3 / "realstack_bench" / "bench_results.json")
+src_b = "results_v3/realstack_bench/bench_results.json"
+for bname, btag in (("imdb", "Imdb"), ("tpcc", "Tpcc")):
+    bm1c = bench[bname]["m1"]["contrasts"]
+    bm1p = bench[bname]["m1"]["policies"]
+    for ckey, ctag in (("coalesce/identical", "CoalId"), ("jitter+coalesce/jitter", "CoalJit"),
+                       ("slot/jitter", "SlotJit"), ("slot-x17/jitter", "SlotXJit")):
+        c = bm1c[ckey]
+        put(f"{btag}MOne{ctag}Ratio", c["mean"], ".3f", src_b)
+        put(f"{btag}MOne{ctag}Lo", c["lo"], ".3f", src_b)
+        put(f"{btag}MOne{ctag}Hi", c["hi"], ".3f", src_b)
+        put(f"{btag}MOne{ctag}Red", c["reduction_pct"], ".1f", src_b)
+    put(f"{btag}MOneJitCoalN", bm1c["jitter+coalesce/jitter"]["n"], "d", src_b)
+    put(f"{btag}MOneCoalVar", bm1p["coalesce"]["var_L2"]["mean"], ".2f", src_b)
+    put(f"{btag}MOneIdentVar", bm1p["identical"]["var_L2"]["mean"], ".2f", src_b)
+
+    bm2 = bench[bname]["m2"]["policies"]
+    for pol, ptag in (("fail_fast", "FF"), ("immediate", "Imm"), ("fixed", "Fix"), ("exponential_jitter", "Jit"),
+                      ("retry_budget", "Bud"), ("load_shedding", "Shed"), ("bullwhip_guard", "Guard")):
+        r = bm2[pol]
+        put(f"{btag}MTwo{ptag}Succ", r["success_rate_pct"]["mean"], ".1f", src_b)
+        put(f"{btag}MTwo{ptag}SuccLo", r["success_rate_pct"]["min"], ".1f", src_b)
+        put(f"{btag}MTwo{ptag}SuccHi", r["success_rate_pct"]["max"], ".1f", src_b)
+        put(f"{btag}MTwo{ptag}Wasted", r["wasted_work_mean"], ",.0f", src_b)
+        put(f"{btag}MTwo{ptag}Var", r["var_L1"]["mean"], ".1f", src_b)
+        put(f"{btag}MTwo{ptag}Valid", r["n_valid_open_loop"], "d", src_b)
+        put(f"{btag}MTwo{ptag}Lag", r["max_lag_p99"], ".1f", src_b)
+
 
 # ------------------------------------------------------------------ generated tables (docs/paper/generated/*.tex)
 GEN = ROOT / "docs" / "paper" / "generated"
@@ -689,6 +718,35 @@ for pol in ("fail_fast", "immediate", "fixed", "exponential_jitter", "retry_budg
         f"{r['var_L1']['mean']:.1f} & {s['mean']:.1f} ({s['min']:.1f}--{s['max']:.1f}) & {r['wasted_work_mean']:,.0f} \\\\"
     )
 write_gen("tab_rq_m2.tex", rows_rq2)
+
+# Cross-benchmark M1 summary table: Real IMDb (5-table cast join) vs TPC-C (stock/order-line join) at pool = 24
+rows_bm1 = []
+for bname, blabel in (("imdb", "IMDb (5-table join)"), ("tpcc", "TPC-C (stock join)")):
+    bc = bench[bname]["m1"]["contrasts"]
+    ci = bc["coalesce/identical"]
+    cj = bc["jitter+coalesce/jitter"]
+    sl = bc["slot/jitter"]
+    sx = bc["slot-x17/jitter"]
+    rows_bm1.append(
+        f"{blabel} & {ci['mean']:.3f} [{ci['lo']:.3f}, {ci['hi']:.3f}] ({ci['reduction_pct']:.1f}\\%) & "
+        f"{cj['mean']:.3f} [{cj['lo']:.3f}, {cj['hi']:.3f}] ({cj['reduction_pct']:.1f}\\%, $n={cj['n']}$) & "
+        f"{sl['mean']:.3f} & {sx['mean']:.3f} \\\\"
+    )
+write_gen("tab_bench_m1.tex", rows_bm1)
+
+# Cross-benchmark M2 summary table: IMDb (read heavy-tail) vs TPC-C (OLTP R/W row locks)
+rows_bm2 = []
+for pol in ("fail_fast", "immediate", "fixed", "exponential_jitter", "retry_budget", "load_shedding", "bullwhip_guard"):
+    ri = bench["imdb"]["m2"]["policies"][pol]
+    rt_ = bench["tpcc"]["m2"]["policies"][pol]
+    si = ri["success_rate_pct"]
+    st = rt_["success_rate_pct"]
+    rows_bm2.append(
+        f"{POL_TEX[pol]} & {ri['n_valid_open_loop']}/5 & {si['mean']:.1f} ({si['min']:.1f}--{si['max']:.1f}) & "
+        f"{ri['wasted_work_mean']:,.0f} & {rt_['n_valid_open_loop']}/5 & {st['mean']:.1f} ({st['min']:.1f}--{st['max']:.1f}) & "
+        f"{rt_['wasted_work_mean']:,.0f} \\\\"
+    )
+write_gen("tab_bench_m2.tex", rows_bm2)
 _hinv = [r for r in v2inval if r["stage"] == "H"]
 put("VTwoHInvN", len(_hinv), "d", src)
 put("VTwoHInvLagMinS", min(r["lag_ms"]["p99"] for r in _hinv) / 1000, ".0f", src)
