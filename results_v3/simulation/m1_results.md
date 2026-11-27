@@ -1,6 +1,6 @@
 # M1 matrix results
 
-Generated in 578 s. Windows: (1, 2, 4, 8, 16, 32, 64, 128, 256). R~ is the fan-out-adjusted ratio of the cache layer (lookups -> backend requests).
+Generated in 1417 s. Windows: (1, 2, 4, 8, 16, 32, 64, 128, 256). R~ is the fan-out-adjusted ratio of the cache layer (lookups -> backend requests).
 
 ## Part A: scheduled refresh versus closed form P6 (R = 40 ticks, pooler capacity 40)
 
@@ -17,66 +17,66 @@ Generated in 578 s. Windows: (1, 2, 4, 8, 16, 32, 64, 128, 256). R~ is the fan-o
 
 | policy | backend gain G | requests finding key expired | F of backend at 1 tick | backend variance per tick | peak R~ (window) | R~ at 1 / 8 / 64 ticks (95% CI, seed 1) | decision at peak (3 seeds) | pooler peak backlog |
 |---|---|---|---|---|---|---|---|---|
-| identical | 0.101 | 0.101 | 15.59 | 474.1 | 30.32 (4) | 16.25 [15.77, 16.69] / 29.37 [28.55, 30.00] / 6.61 [6.24, 6.96] | amplifies | 678 |
-| jitter | 0.101 | 0.101 | 5.02 | 152.5 | 7.61 (4) | 5.08 [4.99, 5.15] / 7.54 [7.30, 7.77] / 1.98 [1.85, 2.12] | amplifies | 520 |
+| identical | 0.101 | 0.101 | 15.59 | 474.1 | 30.32 (4) | 16.25 [15.77, 16.69] / 29.37 [28.55, 30.00] / 6.61 [6.24, 6.96] | amplifies | 270 |
+| jitter | 0.101 | 0.101 | 5.02 | 152.5 | 7.61 (4) | 5.08 [4.99, 5.15] / 7.54 [7.30, 7.77] / 1.98 [1.85, 2.12] | amplifies | 142 |
 | staggered | 0.101 | 0.101 | 6.17 | 187.7 | 16.97 (8) | 6.14 [6.00, 6.29] / 16.87 [16.52, 17.28] / 4.64 [4.35, 4.92] | amplifies | 161 |
-| identical+coalesce | 0.063 | 0.101 | 1.02 | 19.2 | 1.02 (1) | 1.03 [1.02, 1.04] / 0.92 [0.89, 0.95] / 0.22 [0.19, 0.25] | indeterminate | 233 |
-| identical+xfetch | 0.077 | 0.062 | 1.11 | 25.6 | 1.21 (2) | 1.13 [1.12, 1.14] / 1.19 [1.16, 1.23] / 0.46 [0.42, 0.50] | amplifies | 219 |
+| identical+coalesce | 0.063 | 0.101 | 1.02 | 19.2 | 1.02 (1) | 1.03 [1.02, 1.04] / 0.92 [0.89, 0.95] / 0.22 [0.19, 0.25] | indeterminate | 3 |
+| identical+xfetch | 0.077 | 0.062 | 1.11 | 25.6 | 1.21 (2) | 1.13 [1.12, 1.14] / 1.19 [1.16, 1.23] / 0.46 [0.42, 0.50] | amplifies | 8 |
 | staggered+coalesce | 0.063 | 0.101 | 0.98 | 18.4 | 0.98 (1) | 0.98 [0.97, 1.00] / 0.87 [0.84, 0.90] / 0.21 [0.18, 0.23] | indeterminate | 1 |
 
 ## Part B: stable workload, uniform popularity
 
 | policy | backend gain G | requests finding key expired | F of backend at 1 tick | backend variance per tick | peak R~ (window) | R~ at 1 / 8 / 64 ticks (95% CI, seed 1) | decision at peak (3 seeds) | pooler peak backlog |
 |---|---|---|---|---|---|---|---|---|
-| identical | 0.108 | 0.108 | 1.31 | 42.6 | 1.79 (8) | 1.30 [1.28, 1.32] / 1.79 [1.68, 1.92] / 0.68 [0.56, 0.79] | amplifies | 992 |
-| jitter | 0.108 | 0.108 | 1.27 | 41.4 | 1.57 (4) | 1.27 [1.25, 1.28] / 1.51 [1.45, 1.60] / 0.58 [0.52, 0.64] | amplifies | 802 |
+| identical | 0.108 | 0.108 | 1.31 | 42.6 | 1.79 (8) | 1.30 [1.28, 1.32] / 1.79 [1.68, 1.92] / 0.68 [0.56, 0.79] | amplifies | 241 |
+| jitter | 0.108 | 0.108 | 1.27 | 41.4 | 1.57 (4) | 1.27 [1.25, 1.28] / 1.51 [1.45, 1.60] / 0.58 [0.52, 0.64] | amplifies | 85 |
 | staggered | 0.108 | 0.108 | 1.26 | 41.0 | 1.52 (4) | 1.26 [1.24, 1.27] / 1.47 [1.42, 1.52] / 0.56 [0.50, 0.62] | amplifies | 35 |
-| identical+coalesce | 0.074 | 0.108 | 1.01 | 22.5 | 1.06 (8) | 1.00 [0.99, 1.01] / 1.07 [0.98, 1.17] / 0.27 [0.19, 0.35] | indeterminate | 594 |
-| identical+xfetch | 0.103 | 0.074 | 1.19 | 37.0 | 1.41 (4) | 1.20 [1.19, 1.21] / 1.38 [1.31, 1.46] / 0.54 [0.49, 0.59] | amplifies | 702 |
+| identical+coalesce | 0.074 | 0.108 | 1.01 | 22.5 | 1.06 (8) | 1.00 [0.99, 1.01] / 1.07 [0.98, 1.17] / 0.27 [0.19, 0.35] | indeterminate | 24 |
+| identical+xfetch | 0.103 | 0.074 | 1.19 | 37.0 | 1.41 (4) | 1.20 [1.19, 1.21] / 1.38 [1.31, 1.46] / 0.54 [0.49, 0.59] | amplifies | 46 |
 | staggered+coalesce | 0.074 | 0.108 | 0.98 | 21.8 | 0.98 (1) | 0.97 [0.96, 0.98] / 0.84 [0.80, 0.87] / 0.17 [0.16, 0.19] | indeterminate | 4 |
 
 ## Part B: random workload, zipf popularity
 
 | policy | backend gain G | requests finding key expired | F of backend at 1 tick | backend variance per tick | peak R~ (window) | R~ at 1 / 8 / 64 ticks (95% CI, seed 1) | decision at peak (3 seeds) | pooler peak backlog |
 |---|---|---|---|---|---|---|---|---|
-| identical | 0.101 | 0.101 | 17.06 | 518.3 | 2.06 (1) | 1.88 [1.82, 1.95] / 0.99 [0.95, 1.03] / 0.36 [0.34, 0.38] | amplifies | 772 |
-| jitter | 0.101 | 0.101 | 11.93 | 362.7 | 1.44 (1) | 1.42 [1.39, 1.46] / 0.83 [0.81, 0.86] / 0.35 [0.34, 0.37] | amplifies | 601 |
+| identical | 0.101 | 0.101 | 17.06 | 518.3 | 2.06 (1) | 1.88 [1.82, 1.95] / 0.99 [0.95, 1.03] / 0.36 [0.34, 0.38] | amplifies | 650 |
+| jitter | 0.101 | 0.101 | 11.93 | 362.7 | 1.44 (1) | 1.42 [1.39, 1.46] / 0.83 [0.81, 0.86] / 0.35 [0.34, 0.37] | amplifies | 579 |
 | staggered | 0.101 | 0.101 | 16.07 | 488.2 | 1.94 (1) | 1.83 [1.77, 1.90] / 0.96 [0.92, 1.00] / 0.36 [0.34, 0.38] | amplifies | 626 |
-| identical+coalesce | 0.061 | 0.101 | 4.27 | 78.7 | 0.79 (1) | 0.79 [0.77, 0.81] / 0.58 [0.56, 0.60] / 0.13 [0.12, 0.14] | smooths | 251 |
-| identical+xfetch | 0.076 | 0.062 | 5.80 | 132.3 | 0.90 (1) | 0.89 [0.87, 0.92] / 0.66 [0.63, 0.69] / 0.16 [0.15, 0.17] | smooths | 331 |
+| identical+coalesce | 0.061 | 0.101 | 4.27 | 78.7 | 0.79 (1) | 0.79 [0.77, 0.81] / 0.58 [0.56, 0.60] / 0.13 [0.12, 0.14] | smooths | 121 |
+| identical+xfetch | 0.076 | 0.062 | 5.80 | 132.3 | 0.90 (1) | 0.89 [0.87, 0.92] / 0.66 [0.63, 0.69] / 0.16 [0.15, 0.17] | smooths | 293 |
 | staggered+coalesce | 0.061 | 0.101 | 4.27 | 78.6 | 0.79 (1) | 0.79 [0.77, 0.81] / 0.58 [0.56, 0.60] / 0.13 [0.12, 0.14] | smooths | 121 |
 
 ## Part B: random workload, uniform popularity
 
 | policy | backend gain G | requests finding key expired | F of backend at 1 tick | backend variance per tick | peak R~ (window) | R~ at 1 / 8 / 64 ticks (95% CI, seed 1) | decision at peak (3 seeds) | pooler peak backlog |
 |---|---|---|---|---|---|---|---|---|
-| identical | 0.109 | 0.109 | 14.69 | 481.2 | 1.67 (2) | 1.63 [1.57, 1.69] / 1.36 [1.30, 1.45] / 0.30 [0.28, 0.33] | amplifies | 1026 |
-| jitter | 0.109 | 0.109 | 11.25 | 368.6 | 1.27 (1) | 1.25 [1.22, 1.30] / 1.01 [0.96, 1.07] / 0.26 [0.23, 0.28] | amplifies | 861 |
+| identical | 0.109 | 0.109 | 14.69 | 481.2 | 1.67 (2) | 1.63 [1.57, 1.69] / 1.36 [1.30, 1.45] / 0.30 [0.28, 0.33] | amplifies | 813 |
+| jitter | 0.109 | 0.109 | 11.25 | 368.6 | 1.27 (1) | 1.25 [1.22, 1.30] / 1.01 [0.96, 1.07] / 0.26 [0.23, 0.28] | amplifies | 697 |
 | staggered | 0.109 | 0.109 | 14.68 | 481.2 | 1.67 (2) | 1.62 [1.57, 1.69] / 1.36 [1.29, 1.45] / 0.30 [0.27, 0.32] | amplifies | 813 |
-| identical+coalesce | 0.073 | 0.109 | 9.06 | 198.1 | 1.45 (1) | 1.43 [1.38, 1.48] / 1.19 [1.13, 1.27] / 0.16 [0.14, 0.18] | amplifies | 583 |
-| identical+xfetch | 0.103 | 0.076 | 11.66 | 359.9 | 1.39 (1) | 1.40 [1.36, 1.46] / 1.14 [1.07, 1.21] / 0.19 [0.18, 0.22] | amplifies | 835 |
+| identical+coalesce | 0.073 | 0.109 | 9.06 | 198.1 | 1.45 (1) | 1.43 [1.38, 1.48] / 1.19 [1.13, 1.27] / 0.16 [0.14, 0.18] | amplifies | 376 |
+| identical+xfetch | 0.103 | 0.076 | 11.66 | 359.9 | 1.39 (1) | 1.40 [1.36, 1.46] / 1.14 [1.07, 1.21] / 0.19 [0.18, 0.22] | amplifies | 717 |
 | staggered+coalesce | 0.073 | 0.109 | 9.06 | 198.0 | 1.45 (1) | 1.42 [1.37, 1.48] / 1.19 [1.12, 1.27] / 0.16 [0.14, 0.18] | amplifies | 376 |
 
 ## Part B: periodic workload, zipf popularity
 
 | policy | backend gain G | requests finding key expired | F of backend at 1 tick | backend variance per tick | peak R~ (window) | R~ at 1 / 8 / 64 ticks (95% CI, seed 1) | decision at peak (3 seeds) | pooler peak backlog |
 |---|---|---|---|---|---|---|---|---|
-| identical | 0.100 | 0.100 | 12.22 | 366.9 | 24.87 (4) | 12.43 [12.03, 12.89] / 24.92 [23.71, 25.92] / 5.79 [5.44, 6.19] | amplifies | 1020 |
-| jitter | 0.100 | 0.100 | 5.52 | 165.8 | 8.45 (4) | 5.52 [5.38, 5.66] / 7.98 [7.65, 8.42] / 1.75 [1.61, 1.95] | amplifies | 855 |
+| identical | 0.100 | 0.100 | 12.22 | 366.9 | 24.87 (4) | 12.43 [12.03, 12.89] / 24.92 [23.71, 25.92] / 5.79 [5.44, 6.19] | amplifies | 385 |
+| jitter | 0.100 | 0.100 | 5.52 | 165.8 | 8.45 (4) | 5.52 [5.38, 5.66] / 7.98 [7.65, 8.42] / 1.75 [1.61, 1.95] | amplifies | 247 |
 | staggered | 0.100 | 0.100 | 6.43 | 193.1 | 16.52 (8) | 6.85 [6.66, 7.05] / 18.16 [17.57, 18.85] / 4.40 [4.05, 4.67] | amplifies | 272 |
-| identical+coalesce | 0.062 | 0.100 | 0.99 | 18.3 | 0.99 (1) | 0.99 [0.98, 1.00] / 0.85 [0.82, 0.87] / 0.21 [0.19, 0.23] | indeterminate | 330 |
-| identical+xfetch | 0.075 | 0.061 | 1.11 | 25.0 | 1.22 (4) | 1.12 [1.11, 1.13] / 1.14 [1.10, 1.18] / 0.42 [0.38, 0.47] | amplifies | 346 |
+| identical+coalesce | 0.062 | 0.100 | 0.99 | 18.3 | 0.99 (1) | 0.99 [0.98, 1.00] / 0.85 [0.82, 0.87] / 0.21 [0.19, 0.23] | indeterminate | 1 |
+| identical+xfetch | 0.075 | 0.061 | 1.11 | 25.0 | 1.22 (4) | 1.12 [1.11, 1.13] / 1.14 [1.10, 1.18] / 0.42 [0.38, 0.47] | amplifies | 9 |
 | staggered+coalesce | 0.062 | 0.100 | 0.97 | 18.0 | 0.97 (1) | 0.98 [0.97, 0.99] / 0.83 [0.80, 0.85] / 0.20 [0.18, 0.23] | indeterminate | 1 |
 
 ## Part B: periodic workload, uniform popularity
 
 | policy | backend gain G | requests finding key expired | F of backend at 1 tick | backend variance per tick | peak R~ (window) | R~ at 1 / 8 / 64 ticks (95% CI, seed 1) | decision at peak (3 seeds) | pooler peak backlog |
 |---|---|---|---|---|---|---|---|---|
-| identical | 0.108 | 0.108 | 1.30 | 42.1 | 1.64 (4) | 1.29 [1.27, 1.30] / 1.53 [1.45, 1.63] / 0.59 [0.51, 0.67] | amplifies | 1290 |
-| jitter | 0.108 | 0.108 | 1.28 | 41.3 | 1.56 (4) | 1.29 [1.28, 1.31] / 1.55 [1.49, 1.63] / 0.63 [0.55, 0.70] | amplifies | 1075 |
-| staggered | 0.108 | 0.108 | 1.28 | 41.4 | 1.56 (4) | 1.27 [1.25, 1.29] / 1.42 [1.37, 1.47] / 0.55 [0.49, 0.61] | amplifies | 93 |
-| identical+coalesce | 0.074 | 0.108 | 0.99 | 21.9 | 0.99 (1) | 0.99 [0.97, 1.00] / 0.87 [0.82, 0.94] / 0.20 [0.16, 0.26] | indeterminate | 689 |
-| identical+xfetch | 0.102 | 0.073 | 1.18 | 36.1 | 1.39 (4) | 1.18 [1.17, 1.19] / 1.31 [1.27, 1.36] / 0.51 [0.46, 0.55] | amplifies | 854 |
+| identical | 0.108 | 0.108 | 1.30 | 42.1 | 1.64 (4) | 1.29 [1.27, 1.30] / 1.53 [1.45, 1.63] / 0.59 [0.51, 0.67] | amplifies | 228 |
+| jitter | 0.108 | 0.108 | 1.28 | 41.3 | 1.56 (4) | 1.29 [1.28, 1.31] / 1.55 [1.49, 1.63] / 0.63 [0.55, 0.70] | amplifies | 118 |
+| staggered | 0.108 | 0.108 | 1.28 | 41.4 | 1.56 (4) | 1.27 [1.25, 1.29] / 1.42 [1.37, 1.47] / 0.55 [0.49, 0.61] | amplifies | 89 |
+| identical+coalesce | 0.074 | 0.108 | 0.99 | 21.9 | 0.99 (1) | 0.99 [0.97, 1.00] / 0.87 [0.82, 0.94] / 0.20 [0.16, 0.26] | indeterminate | 6 |
+| identical+xfetch | 0.102 | 0.073 | 1.18 | 36.1 | 1.39 (4) | 1.18 [1.17, 1.19] / 1.31 [1.27, 1.36] / 0.51 [0.46, 0.55] | amplifies | 41 |
 | staggered+coalesce | 0.074 | 0.108 | 0.98 | 21.6 | 0.98 (1) | 0.98 [0.96, 0.99] / 0.79 [0.76, 0.81] / 0.16 [0.14, 0.18] | indeterminate | 5 |
 
 ## Mechanism lift at the window where the denominator peaks (seed 1, 95% block-bootstrap interval)

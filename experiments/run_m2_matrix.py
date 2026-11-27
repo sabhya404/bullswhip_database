@@ -10,7 +10,7 @@ Policies:
     2. immediate:           Immediate retry with 0 delay (Aggressive retry storm).
     3. fixed:               Fixed backoff delay (4 ticks).
     4. exponential_jitter:  Exponential backoff with full jitter (Brooker / AWS standard).
-    5. retry_budget:        Token bucket budget capping retries <= 10% of total traffic.
+    5. retry_budget:        Cumulative retry-ratio quota capping retries <= 10% of fresh traffic.
 
 Outputs:
     - results/simulation/m2_results.md

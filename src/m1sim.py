@@ -106,12 +106,12 @@ class PoolerCfg:
     capacity: Optional[int] = 40   # statements released to the database per tick; None = transparent
 
 
-def pooler(inflow: np.ndarray, capacity: Optional[int]):
+def pooler(inflow: np.ndarray, capacity: Optional[int], initial_backlog: int = 0):
     """FIFO queue with a per-tick release cap. Returns (released per tick, final backlog, max backlog)."""
     if capacity is None:
         return inflow.copy(), 0, 0
     out = np.empty_like(inflow)
-    backlog, peak = 0, 0
+    backlog, peak = int(initial_backlog), int(initial_backlog)
     cap = int(capacity)
     for t, x in enumerate(inflow):
         backlog += int(x)
@@ -216,7 +216,12 @@ def simulate(wl: Workload, cache: CacheCfg, pool: PoolerCfg, T: int, seed: int, 
         raw = _simulate_ondemand(wl, cache, pool, total, rng, lam, rng_ttl=rng_ttl)
     res = {key: (val[warmup:] if isinstance(val, np.ndarray) else val) for key, val in raw.items()}
     # backlog already queued when the analysed span starts (so conservation can be checked on the span)
-    res["backlog_start"] = int(raw["L2"][:warmup].sum() - raw["L3"][:warmup].sum())
+    b_start = int(raw["L2"][:warmup].sum() - raw["L3"][:warmup].sum())
+    res["backlog_start"] = b_start
+    if pool.capacity is not None and warmup > 0:
+        _, b_end, b_peak = pooler(res["L2"], pool.capacity, initial_backlog=b_start)
+        res["backlog_end"] = b_end
+        res["backlog_max"] = b_peak
     res["meta"] = {"workload": asdict(wl), "cache": asdict(cache), "pooler": asdict(pool), "T": T, "seed": seed,
                    "warmup": warmup}
     return res

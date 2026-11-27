@@ -186,3 +186,68 @@ python testbed/run_matrix.py --campaign v2                                    # 
 python testbed/aggregate_v2.py                                                # < 1 min, analysis fixed in advance
 python testbed/v2_overload_onset.py                                           # < 10 s, descriptive (D-3)
 ```
+
+---
+
+## 11. Research Audit, Option B Remediation & Path B Real-SQL Campaign (26–27 Nov 2026)
+
+### A. User Decisions & Scope
+- **Paper-only target:** Focused exclusively on `docs/paper/paper_revised.tex` (`docs/report/report.tex` left untouched per user instruction).
+- **Option B (Algorithmic fixes + regeneration):** Approved full fixes across metrics, M1/M2 simulators, experiment runners, tests, `results_v3/`, and `paper_revised.tex`.
+- **Path B (Real-SQL M1 & M2 validation):** Approved running live PostgreSQL + PgBouncer + Redis real-SQL experiments on native Ubuntu 26.04 (WSL2) without Docker (`docker` CLI/Desktop absent on Windows host), then integrating measured results into the paper.
+- **Pre-registration integrity preserved:** `testbed/tb.py`, `testbed/run_matrix.py`, and `testbed/aggregate_v2.py` were **not** modified; SHA-256 hashes still match `testbed/PREREGISTRATION_runs_v2.md` byte-for-byte (`54780231...`, `d2736ce1...`, `5804cad8...`).
+
+### B. Code Fixes & Engineering Changes (Option B)
+- **`src/ampmetric.py`:**
+  - `integrated_autocorr_time`: guarded `n < 2` or `acf[0] <= 0.0` (constant / zero-variance arrays) to return `1.0` cleanly instead of dividing by zero.
+  - `StreamingDispersionTracker.update`: fixed double `(1 - alpha)` attenuation bias to Finch (2009) recurrence `(1.0 - self.alpha) * (self.var_u + self.alpha * delta_u * delta_u)`.
+- **`src/m1sim.py`:** Added `initial_backlog: int = 0` to `pooler()` and computed post-warmup `backlog_end` and `backlog_max` inside `simulate()` starting from the queue state at `t = warmup` (eliminating startup warm-up transient spikes).
+- **`src/m2sim.py`:**
+  - `bullwhip_guard`: replaced cumulative quota `int(total_fresh_seen * dynamic_beta)` with a bounded leaky retry-credit bucket (`guard_bucket_cap = max(1.0, float(server.capacity) * retry.guard_beta_max)`, refilling `n_fresh * dynamic_beta` per tick).
+  - `load_shedding`: fixed degeneracy with `fail_fast` so excess incoming offered requests (`L1`) are rejected at Step 3 when `len(server_queue) >= retry.load_shed_queue_limit` (120).
+- **Experiment & Test Hardening:**
+  - `experiments/run_m1_phase_factorial.py` & `experiments/run_rt_validation.py`: capped default `--jobs` to `min(8, max(1, (os.cpu_count() or 2) - 1))` to prevent Windows `MemoryError` at 15 worker processes on 16 GB RAM.
+  - `experiments/run_m2_matrix.py` & `config/simulation_m2.json`: fixed stale `"Token bucket"` docstring; aligned `T_full = 12288`, `T_quick = 4096`, `seeds = [101..105]`, `outputs = results_v3/...`.
+  - `experiments/paper_numbers.py`: changed `SimCoalRed` to use the 5-seed CRN `m1_coalesce_2x2.json` contrast (`87%`) instead of mixing `crn=False` and `crn=True`; added `RqM*` macros (`1,163` total) and generated `tab_rq_m1.tex`, `tab_rq_m2.tex`.
+  - `docs/paper/references.bib`: removed stale `VERIFY before submission` note on `heiss1991adaptive` (confirmed Heiss & Wagner, VLDB '91).
+  - `tests/`: added regression checks in `test_m1_selfcheck.py` (`S4.8`), `test_m2_selfcheck.py` (`load_shedding` cap + `bullwhip_guard` overload variance), `test_phase1_fixes.py` (zero-var `bootstrap_ci`, Finch `alpha=0.20`), and `test_testbed_offline.py` (`test_real_query_builder_and_deadline` + conditional `importlib.util.find_spec` stubs when `psycopg2`/`redis` are absent locally).
+
+### C. Re-run Simulation Outcomes (`results_v3/`)
+Re-ran all 6 simulator scripts affected by Option B fixes (`run_m1_coalesce_2x2.py`, `run_m2_metastability.py`, `run_overload_baselines.py`, `run_m1_skew_sweep.py`, `run_m1_matrix.py`, `run_sensitivity_sweeps.py`) and updated `docs/paper/figures_v3/m1_curves.png`:
+- **M1 post-warmup pooler backlog (`N=1000, s=1.0`):** `identical+coalesce` peak backlog dropped from `233` to `3`, `identical+xfetch` from `219` to `8`, `identical` `270`, `jitter` `142`, and `staggered` `161` (`skew_sweep` `staggered/jitter` backlog ratio `0.95–1.26` across `N={400,1000}`, refuting the earlier warm-up artifact that claimed `staggered` lowered peak backlog below `jitter`).
+- **M2 Overload Baselines:** `load_shedding` caps backlog at `20.0` (stable) / `16.4` (periodic) with `66.7%` / `65.8%` success and `100.0` / `98.7` throughput. `bullwhip_guard` removes cumulative-quota oscillation (`153.1` stable offered variance, matching `fail_fast`; `2,022.8` periodic variance vs. `24,362.1` for `immediate`).
+- **M2 Metastability (`lambda=80`, `C=100`, trigger `150`):** `load_shedding` recovers `5/5` in `49` ticks (`D=50` and `D=200`). `bullwhip_guard` prevents runaway queue divergence (`3,675` final backlog at `D=50`, `14,920` at `D=200`, vs. `559,674–601,775` for unbudgeted retries), but records `0/5` recovery by tick `3000`: under steady timeout saturation, offered arrivals stay smooth (`R~ <= 1.05`), so the leaky credit budget refills at its `beta_max = 0.25` ceiling and holds offered load right at capacity (`80 * 1.25 = 100 = C`).
+
+### D. Path B Real-SQL Workload (WSL2 PostgreSQL 18.6 + PgBouncer + Redis, No Docker)
+- **Files created:** `testbed/init_realquery.sql`, `testbed/tb_realquery.py` (`MOD(...)` SQL fix for `psycopg2`), `testbed/setup_wsl_services.sh` (native PostgreSQL 18.6 on `127.0.0.1:5433`, PgBouncer transaction pool on `6433`, Redis on `6380`), `testbed/run_realquery_matrix.py`, `testbed/aggregate_realquery.py`.
+- **Dataset (deterministic synthetic relational schema, not TPC-C/IMDB):** `rq_accounts` (`200,000` rows, indexed `branch_id`, 96-byte `pad`) and `rq_orders` (`400,000` rows, `2` per account, indexed `account_id`), `400` hot keys under Zipf skew `s = 1.5`. Uncontended warm medians: point lookup `0.17 ms`; `5,000`-row range+order join `16.7–19.4 ms`; `15,000`-row join `~25–35 ms`.
+- **M1 Real-SQL (`400 req/s`, `15,000`-row join on miss, seeds `101–105`):**
+  - `pool = 24` (`30/30` valid, `p99` lag `<= 7.7 ms`, zero errors): `coalesce` cuts variance by `55.7%` vs `identical` (`ratio 0.443 [0.326, 0.559]`), `jitter+coalesce` cuts variance by `54.4%` vs `jitter` (`0.456 [0.330, 0.582]`); `slot RR` (`1.041`) and `slot x17` (`1.008`) indistinguishable from `jitter`.
+  - `pool = 8`: `coalesce` & `jitter+coalesce` stay `5/5` valid (`lag <= 3.0 ms`), while `13/20` non-coalescing runs overload (`lag` up to `59.1 s`).
+- **M2 Real-SQL (`pool = 2`, periodic `lam = 150 req/s`, `depth = 0.5`, `period = 24 s`, `80%` fast / `20%` `5,000`-row join, `45 ms` end-to-end deadline + `SET LOCAL statement_timeout`, `280` workers, seeds `101–105`, zero unexpected errors):**
+  - `fail_fast`: `5/5` valid (`1.1 ms` lag), `98.6%` success (`64` wasted queries).
+  - Unbudgeted collapse: `immediate` `6.6%` (`13,409` wasted), `fixed` `11.5%` (`12,712` wasted), `exponential_jitter` `5.0%` (`13,651` wasted; all 280 workers saturate, `lag_p99` `8.8–11.4 s`).
+  - Controlled (`5/5` open-loop valid, `lag <= 1.7 ms`): `retry_budget` `89.0%` (`842` wasted), `load_shedding` `93.9%` (`425` wasted), `bullwhip_guard` `95.4%` (`293` wasted, `var_L1 = 48.1`).
+  - Saved raw runs: `testbed/runs_rq/{m1_pool24,m1_pool8,m2_periodic,m2_stable140}`; summary in `results_v3/realstack_rq/realquery_results.{json,md}`.
+
+### E. Manuscript Updates, Verification & Remaining Author Checks
+- **`docs/paper/paper_revised.tex` & `docs/paper/paper_revised_overleaf.zip` (18 files):** Updated Abstract, Contributions, §4 (`rem:dup` `1 + D_k`), §5 (`sec:m1sim` backlog), §6.3 (new `sec:m1rq` + `tab_rq_m1.tex`), §7 (`sec:m2` `load_shedding`, `bullwhip_guard` nuance, plus real-stack PostgreSQL `tab_rq_m2.tex`), §9 Limitations (`Workload` & `M2 on hardware`), §10 Conclusion, and AI disclosure (removed visible `[AUTHOR]` bracketed text).
+- **Verified after final edit:**
+  - `py -3.14 experiments/check_paper.py` -> `OK` (`255` macros, `23` cite keys).
+  - `python run_tests.py` -> exit `0` (`141` PASS / `0` FAIL / `25` INFO validation, `41` M1, `17` M2, `13` Phase 1, `6` offline testbed).
+- **Platform & future dataset notes discussed with user:**
+  - Local 8-core Ryzen 9 beats free Colab (`~2 vCPUs`); Kaggle (`4 CPUs`, `30 GB` RAM) suits offloading long pure-Python sweeps, whereas live Redis/PgBouncer/PostgreSQL requires local WSL2, Docker Desktop, or a Linux VM/Codespace.
+  - Real IMDB / TPC-C datasets: core M1/M2 mechanisms hold, while IMDB adds heavy-tailed selectivity variance and TPC-C adds hot write-row locks and early cache invalidations (making lock-aware / concurrency admission control even more critical than arrival dispersion alone).
+- **Remaining manual author items before conference submission:**
+  1. Upload `docs/paper/paper_revised_overleaf.zip` to Overleaf, compile PDF, check page limits & table layout.
+  2. Set `docs/paper/paper_revised.tex` lines `28–32` for double-blind anonymization or affiliation.
+  3. Resolve `% [AUTHOR]` comments at lines `82` (Lee et al. 1997 theorem numbering) and `458` (public repo/Zenodo link + license), and update the AI disclosure line if needed.
+- **Additional reproduce commands (from repo root):**
+  ```powershell
+  wsl -d Ubuntu -- bash testbed/setup_wsl_services.sh
+  wsl -d Ubuntu -- python3 testbed/tb_realquery.py --setup-db --n-rows 200000
+  wsl -d Ubuntu -- python3 testbed/run_realquery_matrix.py --part campaign
+  python testbed/aggregate_realquery.py
+  python experiments/paper_numbers.py
+  py -3.14 experiments/check_paper.py
+  ```

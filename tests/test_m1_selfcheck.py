@@ -145,6 +145,15 @@ def s4_pipeline_and_invariants(quick):
     record("S4.6", "same seed gives identical series", float(all(np.array_equal(a[k], b[k]) for k in ("L0", "L2", "L3"))), 1.0, 0.0,
            kind="abs")
     record("S4.7", "different seed gives a different series", float(not np.array_equal(a["L2"], c["L2"])), 1.0, 0.0, kind="abs")
+    # backlog_max must reflect only the analysed span [warmup:], not the initial cold-start warmup spike
+    b = a["backlog_start"]
+    peak_span = b
+    for x in a["L2"]:
+        b += int(x)
+        b -= 40 if b > 40 else b
+        if b > peak_span:
+            peak_span = b
+    record("S4.8", "backlog_max reflects analysed span only (excludes warmup spike)", float(a["backlog_max"]), float(peak_span), 0.0, kind="abs")
 
 
 def s5_behaviour(quick):

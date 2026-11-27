@@ -8,9 +8,11 @@ Verifies:
   4. aggregate_m2 rejects smoke runs without database work (R3-042 / R3-047).
   5. aggregate (M1) validity rule excludes cells whose p99 dispatch lag reaches one tick (R3-005).
 """
+import importlib.util
 import sys
 import threading
 import time
+import types
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -19,6 +21,27 @@ for p in (ROOT / "src", ROOT / "testbed"):
         sys.path.insert(0, str(p))
 
 import numpy as np
+
+
+def _ensure_optional_driver_stubs():
+    """Allow offline tests of pure-Python testbed logic when DB/Redis drivers are not installed."""
+    if importlib.util.find_spec("psycopg2") is None and "psycopg2" not in sys.modules:
+        pg = types.ModuleType("psycopg2")
+        pg.OperationalError = type("OperationalError", (Exception,), {})
+        pg_err = types.ModuleType("psycopg2.errors")
+        pg_err.QueryCanceled = type("QueryCanceled", (Exception,), {})
+        pg_pool = types.ModuleType("psycopg2.pool")
+        pg_pool.ThreadedConnectionPool = object
+        pg.errors = pg_err
+        pg.pool = pg_pool
+        sys.modules["psycopg2"] = pg
+        sys.modules["psycopg2.errors"] = pg_err
+        sys.modules["psycopg2.pool"] = pg_pool
+    if importlib.util.find_spec("redis") is None and "redis" not in sys.modules:
+        sys.modules["redis"] = types.ModuleType("redis")
+
+
+_ensure_optional_driver_stubs()
 
 
 def test_guard_window_uses_equal_time_spans():
@@ -112,6 +135,22 @@ def test_aggregate_m1_lag_validity_rule():
     assert not any(c.split("/")[0] in ("B", "D") for c in bad), bad
 
 
+def test_real_query_builder_and_deadline():
+    import tb_realquery
+
+    sql_fast, p_fast = tb_realquery.build_query_spec(key=5, n_rows=100_000, work_rows=400, is_heavy=False)
+    assert "pg_sleep" not in sql_fast.lower() and "WHERE id = %s" in sql_fast and len(p_fast) == 1
+
+    sql_heavy, p_heavy = tb_realquery.build_query_spec(key=5, n_rows=100_000, work_rows=400, is_heavy=True, join_queries=True)
+    assert "JOIN rq_orders" in sql_heavy and p_heavy[1] - p_heavy[0] == 399
+
+    sql_write, p_write = tb_realquery.build_query_spec(key=5, n_rows=100_000, work_rows=400, is_write=True)
+    assert sql_write.startswith("UPDATE rq_accounts") and len(p_write) == 1
+
+    assert tb_realquery.deadline_exceeded(10.0, 10.085, 80)
+    assert not tb_realquery.deadline_exceeded(10.0, 10.050, 80)
+
+
 if __name__ == "__main__":
     tests = [
         test_guard_window_uses_equal_time_spans,
@@ -119,6 +158,7 @@ if __name__ == "__main__":
         test_single_flight_followers_get_their_leaders_result,
         test_aggregate_m2_rejects_runs_without_db_work,
         test_aggregate_m1_lag_validity_rule,
+        test_real_query_builder_and_deadline,
     ]
     for t in tests:
         t()

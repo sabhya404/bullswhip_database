@@ -20,6 +20,11 @@ Policies Evaluated:
     - retry_budget:        Cumulative retry-ratio quota: retries issued so far <= beta * fresh requests seen
                            so far. This is NOT a token bucket (no refill rate, no bucket depth): quota unused
                            in quiet periods stays available and can be spent in one later burst.
+    - load_shedding:       Static queue-threshold admission cutoff: rejects incoming offered attempts
+                           (fresh and retries, terminally) whenever queue length >= load_shed_queue_limit.
+    - bullwhip_guard:      Dispersion-damped leaky token-bucket retry budget: accrues dynamic_beta * fresh
+                           tokens per tick (capped at capacity * guard_beta_max) where dynamic_beta is
+                           lowered when a rolling windowed dispersion ratio R~ exceeds guard_target_rt.
     - breakwater / dagor / codel: simplified controllers *inspired by* those systems (credit AIMD on queue
                            length, probabilistic admission, sojourn head-drop). They are not the published
                            systems, and requests they reject are dropped terminally (no retry).
@@ -170,10 +175,12 @@ def simulate_m2(
         expiry.setdefault(max(item[3], t), []).append(item)
         in_queue.add((item[0], item[1]))
 
-    # Retry budget tracking (cumulative ratio quota, not a token bucket)
+    # Retry budget tracking (cumulative quota for retry_budget; leaky token bucket for bullwhip_guard)
     total_fresh_seen = 0
     total_retries_allowed = 0
     retries_used = 0
+    guard_bucket_cap = max(1.0, float(server.capacity) * retry.guard_beta_max)
+    guard_tokens = guard_bucket_cap
 
     # Baseline Overload Controller States
     bw_credit_limit = retry.bw_credits_initial
@@ -230,6 +237,7 @@ def simulate_m2(
                     dynamic_beta = retry.guard_beta_max
             else:
                 dynamic_beta = retry.guard_beta_max
+            guard_tokens = min(guard_bucket_cap, guard_tokens + n_fresh * dynamic_beta)
 
         # Update Breakwater (USENIX OSDI '20) credit limit via AIMD gradient
         if retry.policy == "breakwater":
@@ -264,18 +272,9 @@ def simulate_m2(
                     dropped_requests[t] += 1
                     terminal_drops[t] += 1
             elif retry.policy == "bullwhip_guard":
-                # Adaptive cumulative retry quota; beta set from a 30-tick windowed dispersion estimate
-                allowed_quota = int(total_fresh_seen * dynamic_beta)
-                if retries_used < allowed_quota:
-                    retries_used += 1
-                    offered_this_tick.append(ret)
-                    retries_issued[t] += 1
-                else:
-                    dropped_requests[t] += 1
-                    terminal_drops[t] += 1
-            elif retry.policy == "load_shedding":
-                # Active Queue Management early drop: reject if server backlog is elevated
-                if len(server_queue) < retry.load_shed_queue_limit:
+                # Adaptive leaky token-bucket retry budget; beta set from a 30-tick windowed dispersion estimate
+                if guard_tokens >= 1.0:
+                    guard_tokens -= 1.0
                     offered_this_tick.append(ret)
                     retries_issued[t] += 1
                 else:
@@ -289,7 +288,15 @@ def simulate_m2(
 
         # 3. Admission to Server Queue
         for req in offered_this_tick:
-            if retry.policy == "breakwater":
+            if retry.policy == "load_shedding":
+                # Static queue-threshold admission cutoff: terminal drop when backlog reaches threshold
+                if len(server_queue) < retry.load_shed_queue_limit:
+                    admit((req.req_id, req.attempt, req.arrival_tick, req.timeout_deadline, server.base_latency, req.is_write, req.key))
+                    L2[t] += 1
+                else:
+                    dropped_requests[t] += 1
+                    terminal_drops[t] += 1
+            elif retry.policy == "breakwater":
                 # Breakwater-inspired credit admission (cf. Cho et al., OSDI '20)
                 if bw_credits_remaining > 0:
                     bw_credits_remaining -= 1

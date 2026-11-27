@@ -1,6 +1,6 @@
 # M1 simulator self-check
 
-40 passed, 0 failed, 0 informational (48 s)
+41 passed, 0 failed, 0 informational (83 s)
 
 | id | check | observed | expected | tolerance | status |
 |---|---|---|---|---|---|
@@ -36,6 +36,7 @@
 | S4.5 | lookups equal client requests | 1 | 1 | abs 0 | PASS |
 | S4.6 | same seed gives identical series | 1 | 1 | abs 0 | PASS |
 | S4.7 | different seed gives a different series | 1 | 1 | abs 0 | PASS |
+| S4.8 | backlog_max reflects analysed span only (excludes warmup spike) | 241 | 241 | abs 0 | PASS |
 | S5.coalesce.seed31 | coalescing lowers mean backend load | 18.86 | 30.427 | lt 0 | PASS |
 | S5.coalesce.var.seed31 | coalescing lowers backend Fano factor at one tick | 1.0204 | 16.144 | lt 0 | PASS |
 | S5.sync.seed31 | identical TTLs give a higher backend Fano factor than jittered TTLs (duplicates present) | 16.144 | 5.0515 | gt 0 | PASS |

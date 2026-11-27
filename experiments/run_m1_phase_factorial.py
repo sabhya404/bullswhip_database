@@ -110,7 +110,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--quick", action="store_true")
     ap.add_argument("--seeds", type=int, nargs="+", default=[101, 102, 103, 104, 105])
-    ap.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 2) - 1))
+    ap.add_argument("--jobs", type=int, default=min(8, max(1, (os.cpu_count() or 2) - 1)))
     ap.add_argument("--out-dir", type=str, default=str(Path(__file__).resolve().parent.parent / "results" / "simulation"))
     ap.add_argument("--render-only", action="store_true", help="rebuild the summaries and .md from an existing m1_phase_factorial.json")
     args = ap.parse_args()

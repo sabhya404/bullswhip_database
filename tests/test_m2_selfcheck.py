@@ -169,10 +169,13 @@ def test_load_shedding_caps_overload_backlog():
     shed_cfg = m2.RetryCfg(policy="load_shedding", max_retries=3, timeout_ticks=3, load_shed_queue_limit=shed_limit)
     res_shed = m2.simulate_m2(wl, shed_cfg, server, T=400, seed=101)
     
-    # Load shedding must drop dropped requests and keep max backlog significantly lower
+    # Load shedding must drop requests and cap max backlog near load_shed_queue_limit
     assert np.sum(res_shed["dropped"]) > 0, "Load shedding must actively drop requests during overload"
-    max_backlog_shed = np.max(res_shed["backlog"])
-    max_backlog_unconstrained = np.max(res_unconstrained["backlog"])
+    max_backlog_shed = int(np.max(res_shed["backlog"]))
+    max_backlog_unconstrained = int(np.max(res_unconstrained["backlog"]))
+    assert max_backlog_shed <= shed_limit, (
+        f"Expected static queue cutoff to cap backlog <= {shed_limit} (got {max_backlog_shed})"
+    )
     assert max_backlog_shed < max_backlog_unconstrained, (
         f"Expected bounded backlog under load shedding ({max_backlog_shed} vs {max_backlog_unconstrained})"
     )
@@ -233,6 +236,14 @@ def test_bullwhip_guard_adaptive_damping():
     var_backlog_guard = np.var(res_guard["backlog"][50:])
     assert var_backlog_guard < var_backlog_imm, (
         f"BullwhipGuard must smooth backlog variance ({var_backlog_guard:.1f} vs {var_backlog_imm:.1f})"
+    )
+
+    # 3. Under permanent overload (lam=150 > C=100), leaky-bucket BullwhipGuard must not
+    # oscillate above immediate retries' offered variance
+    res_imm_150 = m2.simulate_m2(m2.Workload(kind="stable", lam=150.0), m2.RetryCfg(policy="immediate", max_retries=3, timeout_ticks=4), m2.ServerCfg(capacity=100, base_latency=1), T=2000, seed=101)
+    res_guard_150 = m2.simulate_m2(m2.Workload(kind="stable", lam=150.0), m2.RetryCfg(policy="bullwhip_guard", max_retries=3, timeout_ticks=4, guard_window=30, guard_target_rt=1.05), m2.ServerCfg(capacity=100, base_latency=1), T=2000, seed=101)
+    assert np.var(res_guard_150["L1"][200:]) < np.var(res_imm_150["L1"][200:]), (
+        f"BullwhipGuard must not amplify offered variance above immediate retries under stable overload"
     )
 
     # (A former third check, success_rate >= 0.35, only held while timed-out work was free (R3-045):

@@ -82,8 +82,12 @@ def integrated_autocorr_time(x: np.ndarray, c: float = 5.0) -> float:
     """Integrated autocorrelation time with Sokal's automatic window."""
     x = np.asarray(x, float) - np.mean(x)
     n = len(x)
+    if n < 2:
+        return 1.0
     f = np.fft.rfft(x, n=2 * n)
     acf = np.fft.irfft(f * np.conj(f))[:n]
+    if acf[0] <= 0.0:
+        return 1.0
     acf = acf / acf[0]
     tau = 1.0
     for k in range(1, n):
@@ -405,14 +409,15 @@ class StreamingDispersionTracker:
             self.var_u = 0.0
             self.var_d = 0.0
         else:
-            # Welford-style exponentially weighted variance update
+            # Finch (2009) exponentially weighted variance recurrence:
+            # var_t = (1 - alpha) * (var_{t-1} + alpha * delta^2) using pre-update delta
             delta_u = u - self.mu_u
             self.mu_u += self.alpha * delta_u
-            self.var_u = (1.0 - self.alpha) * (self.var_u + self.alpha * delta_u * (u - self.mu_u))
+            self.var_u = (1.0 - self.alpha) * (self.var_u + self.alpha * delta_u * delta_u)
 
             delta_d = d - self.mu_d
             self.mu_d += self.alpha * delta_d
-            self.var_d = (1.0 - self.alpha) * (self.var_d + self.alpha * delta_d * (d - self.mu_d))
+            self.var_d = (1.0 - self.alpha) * (self.var_d + self.alpha * delta_d * delta_d)
 
         # Dispersion metrics
         D_u = self.var_u / max(self.mu_u**2, self.eps)

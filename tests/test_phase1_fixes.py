@@ -178,6 +178,25 @@ def test_theorem3_mva_finite_bound():
     assert lambda_cold_bound == 0.0, "Cold key arrival rate must choke to zero when hot keys block all workers"
 
 
+def test_bootstrap_ci_zero_variance():
+    """bootstrap_ci and integrated_autocorr_time must not crash with NaN on constant series."""
+    u = np.full(200, 5.0)
+    d = np.full(200, 2.0)
+    ci = am.bootstrap_ci(u, d, cF2=1.0, B=50)
+    assert all(np.isfinite(lo) and np.isfinite(hi) for lo, hi in ci.values()), ci
+
+
+def test_streaming_dispersion_finch_alpha02():
+    """Finch (2009) EWMA variance must not suffer double (1 - alpha) bias at alpha = 0.20."""
+    rng = np.random.default_rng(7)
+    u = rng.poisson(lam=50.0, size=10_000).astype(float)
+    d = rng.binomial(u.astype(int), 0.3).astype(float)
+    res = am.streaming_dispersion(u, d, alpha=0.20, auto_thinning=True)
+    # Finch recurrence steady-state expectation is 2*(1-alpha)/(2-alpha)*var = 0.889*50 = 44.4 (before fix: 35.6)
+    assert res["var_u"][1000:].mean() > 42.0, res["var_u"][1000:].mean()
+    assert abs(res["Rt_stream"][1000:].mean() - 1.0) < 0.12, res["Rt_stream"][1000:].mean()
+
+
 if __name__ == "__main__":
     test_pair_stats_zero_variance()
     test_pair_stats_zero_mean()
@@ -190,6 +209,8 @@ if __name__ == "__main__":
     test_codel_sojourn_drop_terminal_behavior()
     test_aggregate_m2_var_l1_serialized()
     test_theorem3_mva_finite_bound()
-    print("ALL PHASE 1 FIX REGRESSION TESTS (11 CHECKS) PASSED!")
+    test_bootstrap_ci_zero_variance()
+    test_streaming_dispersion_finch_alpha02()
+    print("ALL PHASE 1 FIX REGRESSION TESTS (13 CHECKS) PASSED!")
 
 

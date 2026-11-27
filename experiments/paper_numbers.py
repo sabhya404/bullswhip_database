@@ -174,12 +174,11 @@ for pol, tag in (("identical", "Ident"), ("jitter", "Jit"), ("staggered", "Stag"
     put(f"SimBacklog{tag}", bl, ".0f", src)
     put(f"SimPeakRt{tag}", pk, ".2f", src)
 put("SimStagOverJit", macros_val := float(m1_var("staggered")[0] / m1_var("jitter")[0]), ".2f", src)
-# identical+coalesce against jitter: two factors change at once (review C-5); kept only next to the 2 x 2 below
-put("SimCoalRed", 100 * (1 - m1_var("identical+coalesce")[0] / m1_var("jitter")[0]), ".0f", src)
-
 # ------------------------------------------------------------------ M1 simulation: coalescing at a fixed TTL policy (2 x 2)
 c22 = {r["s"]: r for r in load(R3 / "simulation" / "m1_coalesce_2x2.json")["summary"]}
 src = "results_v3/simulation/m1_coalesce_2x2.json"
+# identical+coalesce against jitter: two factors change at once (review C-5); taken from CRN 2x2 so seed count & CRN match SimFixMixedSOne
+put("SimCoalRed", 100 * (1 - c22[1.0]["contrasts"]["identical+coalesce/jitter"]["mean"]), ".0f", src)
 for s, st in ((1.0, "One"), (1.5, "OneHalf")):
     for key, tag in (("identical+coalesce/identical", "Ident"), ("jitter+coalesce/jitter", "Jit"), ("identical+coalesce/jitter", "Mixed")):
         c = c22[s]["contrasts"][key]
@@ -295,6 +294,48 @@ se = load(R3 / "sensitivity" / "sensitivity_results.json")["lead_time_sweep"]
 src = "results_v3/sensitivity/sensitivity_results.json"
 put("LeadImmZero", se["0"]["immediate"]["var_L1_mean"], ",.0f", src)
 put("LeadImmEight", se["8"]["immediate"]["var_L1_mean"], ",.0f", src)
+
+# ------------------------------------------------------------------ Real-SQL workload (testbed/tb_realquery.py)
+rq_path = R3 / "realstack_rq" / "realquery_results.json"
+rq = load(rq_path)
+src_rq = "results_v3/realstack_rq/realquery_results.json"
+m1p24 = rq["m1_pool24"]["policies"]
+m1p24c = rq["m1_pool24"]["contrasts"]
+m1p8 = rq["m1_pool8"]["policies"]
+m2per = rq["m2_periodic"]["policies"]
+
+put("RqMOneNseeds", m1p24["identical"]["n_runs"], "d", src_rq)
+put("RqMOneMaxLag", max(v["max_lag_p99"] for v in m1p24.values()), ".1f", src_rq)
+for pol, tag in (("identical", "Ident"), ("jitter", "Jit"), ("coalesce", "Coal"), ("jitter+coalesce", "JitCoal"),
+                 ("slot", "Slot"), ("slot-x17", "SlotX")):
+    put(f"RqMOne{tag}Var", m1p24[pol]["var_L2"]["mean"], ".2f", src_rq)
+    put(f"RqMOne{tag}Rt", m1p24[pol]["peak_Rt"], ".2f", src_rq)
+for key, tag in (("coalesce/identical", "CoalId"), ("jitter+coalesce/jitter", "CoalJit"),
+                 ("slot/jitter", "SlotJit"), ("slot-x17/jitter", "SlotXJit")):
+    c = m1p24c[key]
+    put(f"RqMOne{tag}Ratio", c["mean"], ".3f", src_rq)
+    put(f"RqMOne{tag}Lo", c["lo"], ".3f", src_rq)
+    put(f"RqMOne{tag}Hi", c["hi"], ".3f", src_rq)
+    put(f"RqMOne{tag}Red", c["reduction_pct"], ".1f", src_rq)
+
+_p8_nocoal_runs = sum(m1p8[p]["n_runs"] for p in ("identical", "jitter", "slot", "slot-x17"))
+_p8_nocoal_over = sum(m1p8[p]["n_runs"] - m1p8[p]["n_valid"] for p in ("identical", "jitter", "slot", "slot-x17"))
+put("RqMOnePoolEightNoCoalTotal", _p8_nocoal_runs, "d", src_rq)
+put("RqMOnePoolEightNoCoalOver", _p8_nocoal_over, "d", src_rq)
+put("RqMOnePoolEightCoalLagMax", max(m1p8["coalesce"]["max_lag_p99"], m1p8["jitter+coalesce"]["max_lag_p99"]), ".1f", src_rq)
+put("RqMOnePoolEightOverLagMaxS", max(m1p8[p]["max_lag_p99"] for p in ("identical", "jitter", "slot", "slot-x17")) / 1000.0, ".1f", src_rq)
+
+for pol, tag in (("fail_fast", "FF"), ("immediate", "Imm"), ("fixed", "Fix"), ("exponential_jitter", "Jit"),
+                 ("retry_budget", "Bud"), ("load_shedding", "Shed"), ("bullwhip_guard", "Guard")):
+    r = m2per[pol]
+    put(f"RqMTwo{tag}Mean", r["mean_L1"], ".2f", src_rq)
+    put(f"RqMTwo{tag}Var", r["var_L1"]["mean"], ".1f", src_rq)
+    put(f"RqMTwo{tag}Succ", r["success_rate_pct"]["mean"], ".1f", src_rq)
+    put(f"RqMTwo{tag}SuccLo", r["success_rate_pct"]["min"], ".1f", src_rq)
+    put(f"RqMTwo{tag}SuccHi", r["success_rate_pct"]["max"], ".1f", src_rq)
+    put(f"RqMTwo{tag}Wasted", r["wasted_work_mean"], ",.0f", src_rq)
+    put(f"RqMTwo{tag}Lag", r["max_lag_p99"], ".1f", src_rq)
+    put(f"RqMTwo{tag}Valid", r["n_valid_open_loop"], "d", src_rq)
 
 
 # ------------------------------------------------------------------ generated tables (docs/paper/generated/*.tex)
@@ -604,6 +645,50 @@ for (st, pol), allr in sorted(v2cell.items(), key=lambda kv: (kv[0][0], V2_POL_O
                 f"{max(r['pooler']['cl_waiting_max'] for r in bad)} & {rng([v2on[r['cell']]['run_length_s'] for r in bad], '.0f')}~s & "
                 f"{', '.join(kinds)} \\\\")
 write_gen("tab_v2_excluded.tex", rows)
+
+# Real-SQL M1 table (pool = 24 paired matrix + pool = 8 overload check)
+RQ_M1_NAMES = {
+    "identical": "identical",
+    "jitter": "jitter",
+    "coalesce": "identical+coalesce",
+    "jitter+coalesce": "jitter+coalesce",
+    "slot": "slot RR",
+    "slot-x17": "slot $\\times$17",
+}
+rows_rq1 = []
+for pol in ("identical", "jitter", "coalesce", "jitter+coalesce", "slot", "slot-x17"):
+    r24 = m1p24[pol]
+    v = r24["var_L2"]
+    r8 = m1p8[pol]
+    if pol == "jitter":
+        rat = "1.00"
+    elif pol == "identical":
+        c = m1p24c["jitter/identical"]
+        rat = f"base ({1.0/c['mean']:.2f}$\\times$)"
+    else:
+        key = "coalesce/identical" if pol == "coalesce" else f"{pol}/jitter"
+        c = m1p24c[key]
+        tag_vs = " vs.\\ ident." if pol == "coalesce" else ""
+        rat = f"{c['mean']:.2f} [{c['lo']:.2f}, {c['hi']:.2f}]{tag_vs}"
+    lag8 = f"{r8['max_lag_p99']:.1f}~ms" if r8["max_lag_p99"] < 1000 else f"{r8['max_lag_p99']/1000:.1f}~s"
+    rows_rq1.append(
+        f"{RQ_M1_NAMES[pol]} & {r24['n_valid']}/{r24['n_runs']} & {r24['mean_L2']:.2f} & "
+        f"{v['mean']:.2f} [{v['lo']:.2f}, {v['hi']:.2f}] & {rat} & {r24['peak_Rt']:.2f} & "
+        f"{r8['n_valid']}/{r8['n_runs']} ({lag8}) \\\\"
+    )
+write_gen("tab_rq_m1.tex", rows_rq1)
+
+# Real-SQL M2 table (periodic overload on live PostgreSQL 18.6 + PgBouncer, pool = 2)
+rows_rq2 = []
+for pol in ("fail_fast", "immediate", "fixed", "exponential_jitter", "retry_budget", "load_shedding", "bullwhip_guard"):
+    r = m2per[pol]
+    s = r["success_rate_pct"]
+    lag_str = f"{r['max_lag_p99']:.1f}~ms" if r["max_lag_p99"] < 1000 else f"{r['max_lag_p99']/1000:.1f}~s"
+    rows_rq2.append(
+        f"{POL_TEX[pol]} & {r['n_valid_open_loop']}/{r['n_runs']} & {lag_str} & {r['mean_L1']:.2f} & "
+        f"{r['var_L1']['mean']:.1f} & {s['mean']:.1f} ({s['min']:.1f}--{s['max']:.1f}) & {r['wasted_work_mean']:,.0f} \\\\"
+    )
+write_gen("tab_rq_m2.tex", rows_rq2)
 _hinv = [r for r in v2inval if r["stage"] == "H"]
 put("VTwoHInvN", len(_hinv), "d", src)
 put("VTwoHInvLagMinS", min(r["lag_ms"]["p99"] for r in _hinv) / 1000, ".0f", src)

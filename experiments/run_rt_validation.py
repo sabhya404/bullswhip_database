@@ -133,7 +133,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--quick", action="store_true")
     ap.add_argument("--reps", type=int, default=1000)
-    ap.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 2) - 1))
+    ap.add_argument("--jobs", type=int, default=min(8, max(1, (os.cpu_count() or 2) - 1)))
     ap.add_argument("--out-dir", default=str(Path(__file__).resolve().parent.parent / "results" / "simulation"))
     args = ap.parse_args()
     reps = 100 if args.quick else args.reps
