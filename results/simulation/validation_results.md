@@ -1,6 +1,6 @@
 # Validation results
 
-141 passed, 0 failed, 25 informational (70 s)
+141 passed, 0 failed, 25 informational (64 s)
 
 | id | check | observed | expected | tolerance | status |
 |---|---|---|---|---|---|

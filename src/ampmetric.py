@@ -1,14 +1,15 @@
 """
+verified and understand completely.
 ampmetric.py - amplification metric suite for layered workloads (Weeks 4-7).
 
 Notation (see the metric-definition document):
-  W_i(delta)  count of requests arriving at layer i in a non-overlapping window of `delta` ticks
-  G_i   = mu_i / mu_{i-1}                    mean gain (fan-out, duplicates, retries)
-  A_i   = Var(W_i) / Var(W_{i-1})            raw amplification ratio (synopsis 6.2)
-  D_i   = Var(W_i) / mu_i^2                  squared coefficient of variation (synopsis D_i)
+  W_i(delta)  count of requests arriving at layer i in a non-overlapping window of `delta` ticks(//mylang:Instead of counting every single millisecond, we count how many people walk through a layer every 5 minutes (one bucket)
+  G_i   = mu_i / mu_{i-1}                    mean gain (fan-out, duplicates, retries)(mylang: for every 1 query at last layer how many queries are generated at first layer)
+  A_i   = Var(W_i) / Var(W_{i-1})            raw amplification ratio (synopsis 6.2)(myLang: raw bumpiness comparison)
+  D_i   = Var(W_i) / mu_i^2                  squared coefficient of variation (synopsis D_i) (myLang: normalized bumpiness- fair bumpiness )
   R_i   = D_i / D_{i-1} = A_i / G_i^2        mean-normalised dispersion ratio
-  F_i   = Var(W_i) / mu_i                    Fano factor (index of dispersion for counts)
-  R~_i  = R_i / (1 + cF2 / F_{i-1})          fan-out-adjusted ratio (cF2 = SCV of per-request fan-out)
+  F_i   = Var(W_i) / mu_i                    Fano factor (index of dispersion for counts)(stampade detector)
+  R~_i  = R_i / (1 + cF2 / F_{i-1})          fan-out-adjusted ratio (cF2 = SCV of per-request fan-out)(R~i≈1 → All good! Just normal randomness. R~i>1 → STAMPEDE!)
 """
 from __future__ import annotations
 
@@ -18,7 +19,7 @@ from typing import Callable, Dict, Iterable, List, Optional
 import numpy as np
 
 # --------------------------------------------------------------------------- windowing
-
+'''puts counts into bucket and erase nornal daily waves '''
 
 def window_counts(x, delta: int) -> np.ndarray:
     """Aggregate a per-tick count series into non-overlapping windows of `delta` ticks."""
@@ -38,7 +39,7 @@ def deseasonalize(x, period: int) -> np.ndarray:
 
 
 # --------------------------------------------------------------------------- point estimates
-
+#calculates all 7 scoreboard numbers above
 
 def pair_stats(u: np.ndarray, d: np.ndarray, cF2: Optional[float] = None, eps: float = 1e-12) -> Dict[str, float]:
     """Metrics for an (upstream, downstream) pair of window-count series."""
@@ -76,7 +77,7 @@ def pair_metrics(up_ticks, dn_ticks, delta: int, cF2: Optional[float] = None, pe
 
 
 # --------------------------------------------------------------------------- uncertainty
-
+''' Rewinds and shuffles chunks of the security camera tape 500 times to make sure our score isn't just a fluke. Then it stamps a final label: "amplifies" (stampede!), "smooths" (calmer!), or "indeterminate" (not sure yet).'''
 
 def integrated_autocorr_time(x: np.ndarray, c: float = 5.0) -> float:
     """Integrated autocorrelation time with Sokal's automatic window."""
@@ -196,7 +197,7 @@ def classify(lo: float, hi: float, eps: float = 0.0) -> str:
 
 # --------------------------------------------------------------------------- closed forms
 
-
+'''lee thm comparisons'''
 def lee_thm1_ratio(rho: float, v: int) -> float:
     """Lee et al. Theorem 1: Var(order)/Var(D) for AR(1) demand, order-up-to, lead time v."""
     excess = 2 * rho * (1 - rho ** (v + 1)) * (1 - rho ** (v + 2)) / ((1 + rho) * (1 - rho) ** 2)
@@ -268,7 +269,7 @@ def qna_linking_scv(rho: float, cs2: float, ca2: float) -> float:
 
 # --------------------------------------------------------------------------- scale profile and mechanism lift
 
-
+#checking stampade happen at different window size
 def fano_curve(x_ticks, deltas: Iterable[int]) -> Dict[int, float]:
     """Fano factor of window counts for each window size (the variance-window profile of one layer)."""
     out = {}
@@ -301,7 +302,7 @@ def lift_ci(
 
 
 # --------------------------------------------------------------------------- SQLite path (synopsis 6.3)
-
+#save to database notebook
 DDL = """CREATE TABLE IF NOT EXISTS workload(
     run_id TEXT NOT NULL, layer INTEGER NOT NULL, tick INTEGER NOT NULL, cnt REAL NOT NULL,
     PRIMARY KEY (run_id, layer, tick)) WITHOUT ROWID"""
@@ -349,7 +350,7 @@ def sql_chain_metrics(conn: sqlite3.Connection, run_id: str, delta: int, n_ticks
 
 # --------------------------------------------------------------------------- online streaming estimator (O(1) Prometheus / eBPF)
 
-
+'''Instead of waiting until the end of the day to count all the buckets, this keeps a live scoreboard that updates after every single tick!'''
 class StreamingDispersionTracker:
     """
     O(1) online streaming dispersion estimator over per-tick counts.

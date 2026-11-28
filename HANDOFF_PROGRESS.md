@@ -275,3 +275,27 @@ Re-ran all 6 simulator scripts affected by Option B fixes (`run_m1_coalesce_2x2.
   python experiments/paper_numbers.py
   py -3.14 experiments/check_paper.py
   ```
+
+---
+
+## 13. Strict Evidence-Based Research Audit (27–28 Nov 2026)
+
+- **Scope:** Full read-only audit of code, raw testbed runs, `results_v3/`, `docs/paper/paper_revised.tex`, `docs/paper/references.bib`, and `paper_revised_overleaf.zip` (no code or paper files modified).
+- **Verified Passing / Reproducible:**
+  - Read-only test suites: `tests/test_m2_selfcheck.py` (`17/17` PASS), `tests/test_phase1_fixes.py` (`13/13` PASS), `tests/test_testbed_offline.py` (`6/6` PASS); on-disk reports `results_v3/simulation/validation_results.md` (`141` PASS / `0` FAIL / `25` INFO) and `results/simulation/m1_selfcheck.md` (`41/41` PASS).
+  - Pre-registration integrity: `testbed/tb.py`, `testbed/run_matrix.py`, `testbed/aggregate_v2.py` SHA-256 hashes still match `testbed/PREREGISTRATION_runs_v2.md` byte-for-byte.
+  - Paper build & figures: `experiments/paper_numbers.py` dry-run reproduces `docs/paper/numbers.tex` (`1,299` macros) and all `14` `docs/paper/generated/*.tex` files byte-for-byte; `py -3.14 experiments/check_paper.py` -> `OK` (`281` macro occurrences, `23` cited keys); all `3` figures in `docs/paper/figures_v3/` match `results_v3/` SHA-256; `docs/paper/paper_revised_overleaf.zip` (`20` entries) matches `docs/paper/`. All `23` cited BibTeX keys exist and are relevant.
+  - Simulation & aggregator spot-checks: sampled `results_v3/simulation/` & `results_v3/baselines/` & `results_v3/sensitivity/` JSONs match re-execution (`0.0` diff); `aggregate.py`, `aggregate_v2.py`, `v2_overload_onset.py`, `aggregate_realquery.py`, and `aggregate_benchmarks.py` reproduce their JSON outputs from raw runs.
+- **Unresolved Issues Found (to resolve before submission):**
+  - **Critical:**
+    1. `testbed/run_realquery_matrix.py:79` & `testbed/runs_rq/m2_periodic/fail_fast_s101/summary.json:13` used `work_rows=8000`, contradicting `paper_revised.tex:426` (`5,000`-row joins).
+    2. `wasted_work` mismatch: `testbed/tb_benchmarks.py:488-496` counts SQL abort exceptions (`timeouts == wasted_work` in `70/70` M2 runs), whereas `testbed/tb_realquery.py:446-465` counts only post-deadline completions (`27/35` equal).
+    3. Uncontended latencies (`0.17`, `16.7`, `1.17`, `18.5`, `5.4–55.6`, `17.7`, `8.73`, `23.0 ms` in `paper_revised.tex:349,426,444-445`) have no generating script or saved output in the repo.
+    4. `testbed/runs_rq/m2_stable140/` (`35` completed runs, `96.2–100.0%` success) is silently omitted from `aggregate_realquery.py` and the paper; closed worker-pool saturation invalidates open-loop validity in Stage H (`0/10`), `rq_m2` (`0/5` unbudgeted), `imdb_m2` (`1/5–2/5`), and `tpcc_m2` (`0/5–2/5`).
+  - **Major:**
+    1. `_guard_beta` in `tb_realquery.py` & `tb_benchmarks.py` mixes `L0` `sched_ts` with `L1` `time.time()` over a `2.0 s` window (confounded under `1.11–2.03 s` lag in `tpcc_m2/bullwhip_guard`), doubles `guard_bucket_cap` vs `src/m2sim.py`, and refills using mean `cfg.lam`.
+    2. Undisclosed TPC-C deviations in `tb_benchmarks.py:294,338,470` (`200`-item hotspot out of `100,000`, hardcoded `BETWEEN 2980 AND 3000`, transaction resampling on retry).
+    3. `paper_revised.tex:37` Abstract conflates `5 seeds each` / `Clause 2.4--2.8` across IMDb M1 (`n=4` on `jitter+coalesce/jitter`) and TPC-C M1 (read-only join).
+    4. `experiments/run_m1_phase_factorial.py:70-78` resets `b=0` post-warmup (vs `src/m1sim.py:219-224` `b_start` carry-over); `aggregate_realquery.py`/`aggregate_benchmarks.py` use `eps=0.0` (vs `0.05`), arithmetic ratio CIs (vs v2 geometric), plug-in `cF2`, and include warmup ticks in scalar M2 counters; host Python `3.9.10` / `py -3.14` environment differs from `requirements.txt`.
+  - **Minor:** `14` uncited entries & metadata issues in `references.bib` (`brooker2015timeouts` year `2019`, `chen2000quantifying` DOI `.12069`, `xu2023bouncer` arXiv note, `finch2009incremental` `.tex` URL); `% [AUTHOR]` markers at `paper_revised.tex:83` & `505` (line numbers shifted from `82`/`458`); stale `run_tests.py` counts (`40/11/5`), stale `README.md`, stale `"cumulative retry quota"` label in `run_overload_baselines.py:204`, stale `"0 delay"` docstring in `run_m2_matrix.py:10`, unused `tab_skew.tex` & `m2_curves.png` Panel C label collisions.
+- **Next:** Choose **Option A** (update `paper_revised.tex`, `references.bib`, aggregators, and record uncontended latency microbenchmark without re-running full matrices) or **Option B** (fix `tb_realquery.py`/`tb_benchmarks.py` bugs and re-run WSL2 M2 suites before regenerating paper).

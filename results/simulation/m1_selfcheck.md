@@ -1,6 +1,6 @@
 # M1 simulator self-check
 
-41 passed, 0 failed, 0 informational (145 s)
+41 passed, 0 failed, 0 informational (136 s)
 
 | id | check | observed | expected | tolerance | status |
 |---|---|---|---|---|---|
